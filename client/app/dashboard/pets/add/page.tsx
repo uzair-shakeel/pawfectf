@@ -1,13 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import IntakeForm from "../../../../components/design/IntakeForm";
 
-/** Temporary bridge — keep /dashboard/cars/add as the real route */
-export default function PetsAddAliasRedirect() {
-  const router = useRouter();
-  useEffect(() => {
-    router.replace("/dashboard/cars/add");
-  }, [router]);
-  return null;
+export default function PetsAddPage() {
+  return <IntakeForm />;
 }

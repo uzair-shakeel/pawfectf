@@ -1,11 +1,12 @@
 "use client";
+
 import { Suspense } from "react";
-import ResetPassword from "./ResetPassword";
+import AuthScreen from "../../components/design/AuthScreen";
 
 export default function Page() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <ResetPassword />
+    <Suspense fallback={null}>
+      <AuthScreen mode="reset" />
     </Suspense>
   );
 }

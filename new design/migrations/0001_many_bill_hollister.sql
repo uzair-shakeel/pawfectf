@@ -1,0 +1,1 @@
+ALTER TABLE `messages` ADD `listing_id` text REFERENCES listings(id);

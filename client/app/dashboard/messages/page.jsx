@@ -746,21 +746,19 @@ const MessagesPage = () => {
 
   if (!user) {
     return (
-      <div className="marketing-ui flex min-h-[50vh] items-center justify-center p-8">
-        <p className="text-sm font-medium text-[#64748B]">
-          Please log in to view messages.
-        </p>
+      <div className="empty-panel">
+        <h2>Zaloguj się, żeby czytać wiadomości.</h2>
+        <p>Rozmowy z opiekunami są na Twoim koncie.</p>
+        <a className="btn btn-primary" href="/sign-in">Zaloguj się</a>
       </div>
     );
   }
 
   return (
-    <div className="marketing-ui relative flex h-[calc(100vh-64px)] overflow-hidden bg-[#F4F7FB] dark:bg-dark-main">
+    <div className={`dm-shell${selectedChat ? " dm-chat-open" : ""}${chats.length === 0 ? " is-empty" : ""}`}>
       {/* Sidebar — absolute on mobile so title stays below dashboard navbar */}
       <div
-        className={`absolute inset-0 z-20 flex flex-col border-r border-[#E2E8F0] bg-white transition-transform duration-300 dark:border-dark-divider dark:bg-dark-panel md:static md:inset-auto md:z-auto md:w-[340px] ${
-          showSidebar ? "translate-x-0" : "-translate-x-full"
-        } md:translate-x-0`}
+        className="dm-sidebar"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-5 dark:border-dark-divider">
           <div className="min-w-0">
@@ -786,11 +784,7 @@ const MessagesPage = () => {
                 <button
                   type="button"
                   key={chat._id}
-                  className={`flex w-full items-center gap-3 border px-3 py-3 text-left transition ${
-                    active
-                      ? "border-[#2563EB]/40 bg-[#EEF2FF] dark:border-[#2563EB]/50 dark:bg-[#2563EB]/15"
-                      : "border-transparent hover:border-[#E2E8F0] hover:bg-[#F8FAFC] dark:hover:border-dark-divider dark:hover:bg-dark-raised"
-                  }`}
+                  className={`dm-conversation${active ? " is-selected" : ""}`}
                   onClick={() => handleSelectChat(chat)}
                 >
                   <div className="relative shrink-0">
@@ -859,7 +853,7 @@ const MessagesPage = () => {
       </div>
 
       {/* Main chat */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-dark-panel">
+      <div className="dm-chat">
         <div className="flex shrink-0 items-center justify-between border-b border-[#E2E8F0] px-4 py-3.5 dark:border-dark-divider md:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <button

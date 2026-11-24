@@ -131,7 +131,8 @@ const CookieConsent = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={acceptCookies}
-                    className="flex-1 py-2 px-4 bg-blue-600 text-white rounded-md font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 py-2 px-4 rounded-md font-medium transition-colors flex items-center justify-center gap-2"
+                    style={{ background: "var(--accent, #71513d)", color: "var(--on-accent, #fff)" }}
                   >
                     <BsEmojiLaughing /> Akceptuj Wszystkie
 
@@ -150,13 +151,15 @@ const CookieConsent = () => {
                 <div className="px-4 pb-4">
                   <button
                     onClick={() => window.open("/website/terms", "_blank")}
-                    className="text-blue-600 text-md font-medium hover:underline mr-4"
+                    className="text-md font-medium hover:underline mr-4"
+                    style={{ color: "var(--accent, #71513d)" }}
                   >
                     Warunki i Zasady
                   </button>
                   <button
                     onClick={() => window.open("/website/privacy", "_blank")}
-                    className="text-blue-600 text-md font-medium hover:underline"
+                    className="text-md font-medium hover:underline"
+                    style={{ color: "var(--accent, #71513d)" }}
                   >
                     Polityka Prywatności
                   </button>

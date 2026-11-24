@@ -1,6 +1,12 @@
 "use client";
-import AuthPage from "../../../components/auth/AuthPage";
+
+import { Suspense } from "react";
+import AuthScreen from "../../../components/design/AuthScreen";
 
 export default function SignInPage() {
-  return <AuthPage defaultTab="login" />;
+  return (
+    <Suspense fallback={null}>
+      <AuthScreen mode="login" />
+    </Suspense>
+  );
 }

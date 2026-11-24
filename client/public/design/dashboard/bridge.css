@@ -1,0 +1,71 @@
+.dash-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dash-main select,
+.dash-main textarea {
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+}
+.dash-main .marketing-ui {
+  background: transparent;
+  color: var(--ink);
+}
+.dash-main .bg-\[\#2563EB\],
+.dash-main .bg-blue-600,
+.dash-main .bg-\[\#1D4ED8\] {
+  background-color: var(--accent) !important;
+  color: var(--on-accent);
+}
+.dash-main .text-\[\#2563EB\] {
+  color: var(--accent) !important;
+}
+.palette-dot.coconut { background: #71513d; }
+.palette-dot.coast { background: #246973; }
+.palette-dot.forest { background: #516341; }
+.mode-picker { display: flex; }
+.header-guide { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.dash-main .field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.dash-main .panel-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 18px; }
+.dash-main .form-panel { margin-bottom: 18px; }
+.dash-main .dash-field { width: 100%; min-height: 48px; padding: 10px 12px; }
+body.dash-body { font-family: Inter, Arial, sans-serif !important; }
+.profile-avatar .avatar { overflow: hidden; }
+.profile-avatar .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-form .field { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.profile-form .field > span { font-weight: 600; }
+.intake-field select { width: 100%; min-height: 52px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: var(--ink); font: inherit; }
+.intake-dropzone { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.intake-dropzone h3 { margin: 0 0 22px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.dash-main .marketing-ui { color: var(--ink); background: transparent; }
+.dash-main .marketing-ui h1,
+.dash-main .marketing-ui h2,
+.dash-main .marketing-ui h3 { color: var(--ink); letter-spacing: -0.03em; }
+.dash-main .marketing-ui p { color: var(--muted); }
+.dash-main .marketing-ui button,
+.dash-main .marketing-ui .marketing-ui a[class*="border"] {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.dash-main .marketing-ui button[class*="2563EB"],
+.dash-main .marketing-ui button[class*="bg-blue"],
+.dash-main .marketing-ui a[class*="2563EB"] {
+  background: var(--accent) !important;
+  border-color: transparent !important;
+  color: var(--on-accent) !important;
+}
+.dash-main .marketing-ui input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dash-main .marketing-ui textarea,
+.dash-main .marketing-ui select {
+  background: var(--page) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+  border-radius: 8px;
+}
+.dash-main .marketing-ui form,
+.dash-main .marketing-ui [class*="bg-white"] {
+  background: var(--surface);
+  border-color: var(--line);
+}

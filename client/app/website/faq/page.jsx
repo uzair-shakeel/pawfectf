@@ -1,97 +1,34 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-import { useLanguage } from "../../../lib/i18n/LanguageContext";
+import DesignShell from "../../../components/design/DesignShell";
 
-const FALLBACK_FAQS = [
-  {
-    question: "Jak wystawić zwierzę do adopcji?",
-    answer: "Utwórz konto lub zaloguj się, a następnie dodaj ogłoszenie ze zdjęciami i szczegółami zwierzęcia.",
-  },
-  {
-    question: "Czy wystawienie ogłoszenia jest płatne?",
-    answer: "Podstawowe ogłoszenia adopcyjne są darmowe.",
-  },
+const QUESTIONS = [
+  ["Jak znaleźć odpowiedniego zwierzaka?", "Wybierz gatunek i lokalizację. Możesz też określić wiek i płeć. Potem porozmawiaj z opiekunem."],
+  ["Jak wygląda proces adopcji?", "Poznaj zwierzaka, ustal spotkanie i warunki adopcji ze schroniskiem, fundacją albo prywatnym opiekunem."],
+  ["Jak dodać ogłoszenie?", "Załóż konto i wybierz „Dodaj ogłoszenie”. Zdjęcia i opis zapisują się na Twoim koncie."],
+  ["Czy ogłoszenie jest płatne?", "Podstawowe ogłoszenia adopcyjne są bezpłatne."],
+  ["Co zrobić, gdy zwierzak zaginął?", "Dodaj aktualne zdjęcie, miejsce, datę i opis. Zgłoszenie pojawi się na liście zaginionych."],
 ];
 
 export default function FAQPage() {
-  const { t } = useLanguage();
-  const [open, setOpen] = useState(0);
-  const questions = t("faq.questions", { returnObjects: true });
-  const faqs = Array.isArray(questions) ? questions : FALLBACK_FAQS;
-
   return (
-    <div className="marketing-ui min-h-screen bg-[#F4F7FB] text-[#0F172A] dark:bg-dark-main dark:text-gray-200">
-      <div className="mx-auto w-full max-w-[920px] px-4 py-12 sm:px-8 md:py-16">
-        <h1 className="mb-10 font-display text-[2rem] font-bold leading-tight text-[#0F172A] dark:text-white md:mb-12 md:text-[2.4rem]">
-          {t("faq.hero.title", "Często zadawane pytania")}
-        </h1>
-        <div className="border-y border-[#E2E8F0] dark:border-dark-divider">
-          {faqs.map((faq, i) => {
-            const isOpen = open === i;
-            return (
-              <div key={faq.question} className={i > 0 ? "border-t border-[#E2E8F0] dark:border-dark-divider" : ""}>
-                <button
-                  type="button"
-                  onClick={() => setOpen(isOpen ? -1 : i)}
-                  className="flex w-full items-start justify-between gap-6 py-6 text-left md:py-7"
-                >
-                  <span className="flex min-w-0 items-start gap-4">
-                    <span className="font-display shrink-0 text-lg font-bold text-[#2563EB] md:text-xl">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="font-display text-lg font-bold leading-snug text-[#0F172A] dark:text-white md:text-[1.35rem]">
-                      {faq.question}
-                    </span>
-                  </span>
-                  <ChevronDown
-                    className={`mt-1 h-5 w-5 shrink-0 text-[#2563EB] transition-transform duration-300 ease-out ${isOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-                <div
-                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <div className="flex items-start gap-4 pb-7">
-                      <span className="font-display invisible shrink-0 text-lg font-bold md:text-xl" aria-hidden>
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <p
-                        className={`text-[16px] leading-relaxed text-[#64748B] transition-opacity duration-300 ease-out dark:text-gray-400 ${
-                          isOpen ? "opacity-100" : "opacity-0"
-                        }`}
-                      >
-                        {faq.answer}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+    <DesignShell>
+      <main id="main" className="container section faq-section">
+        <div className="faq-layout">
+          <div>
+            <h1>Pytania i odpowiedzi</h1>
+            <p>Najważniejsze informacje w jednym miejscu.</p>
+          </div>
+          <div className="faq-list">
+            {QUESTIONS.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
-      </div>
-
-      <section className="border-b border-white/10 bg-[#0F172A] text-white">
-        <div className="mx-auto max-w-[920px] px-4 py-14 text-center sm:px-8 md:py-16">
-          <h2 className="font-display text-[2rem] font-bold md:text-[2.6rem]">
-            {t("faq.moreQuestions.title", "Więcej pytań?")}
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-white/70">
-            {t("faq.moreQuestions.description", "Jeśli nie możesz znaleźć odpowiedzi na swoje pytanie, skontaktuj się z naszym zespołem wsparcia.")}
-          </p>
-          <Link
-            href="/website/contact"
-            className="mt-8 inline-flex items-center justify-center !bg-white px-7 py-3.5 text-sm font-bold uppercase tracking-[0.12em] !text-[#0F172A]"
-          >
-            {t("faq.moreQuestions.contactButton", "Skontaktuj się z Pomocą")}
-          </Link>
-        </div>
-      </section>
-    </div>
+      </main>
+    </DesignShell>
   );
 }

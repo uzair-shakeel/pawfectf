@@ -1,380 +1,125 @@
 "use client";
 
-import React, { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import Image from "next/image";
-import { UploadCloud, X, MapPin, Calendar, Phone, Mail, SearchX, SearchCheck } from "lucide-react";
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { createLostFound } from "../../../../services/lostFoundService";
 import { useAuth } from "../../../../lib/auth/AuthContext";
-import { useLanguage } from "../../../../lib/i18n/LanguageContext";
-import CustomSelect from "../../../../components/website/CustomSelect";
 
-const labelClass =
-  "mb-1.5 block text-sm font-semibold text-[#0F172A] dark:text-gray-200";
-const inputClass =
-  "h-[50px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 text-[15px] font-medium text-[#0F172A] outline-none transition placeholder:text-[#94A3B8] focus:border-[#2563EB] dark:border-[#494952] dark:bg-[#303030] dark:text-[#e2e7e3] dark:placeholder:text-white/40";
-const primaryBtn =
-  "inline-flex h-11 items-center justify-center gap-2 bg-[#2563EB] px-6 text-sm font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60";
-const ghostBtn =
-  "inline-flex h-11 items-center justify-center px-4 text-sm font-semibold text-[#64748B] transition hover:text-[#0F172A] dark:hover:text-white";
-
-export default function NewLostFoundPage() {
-  const { t } = useLanguage();
+function ReportForm() {
   const router = useRouter();
+  const params = useSearchParams();
   const { getToken } = useAuth();
-  const getTokenRef = useRef(getToken);
-  getTokenRef.current = getToken;
-
-  const [loading, setLoading] = useState(false);
+  const [type, setType] = useState(params.get("type") === "Found" ? "Found" : "Lost");
   const [images, setImages] = useState([]);
-  const [imagePreviews, setImagePreviews] = useState([]);
+  const [previews, setPreviews] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = useState({
-    type: "Lost",
-    title: "",
-    description: "",
-    species: "Dog",
-    breed: "",
-    gender: "Unknown",
-    color: "",
-    location: "",
-    dateLostOrFound: new Date().toISOString().split("T")[0],
-    contactPhone: "",
-    contactEmail: "",
-  });
-
-  const speciesOptions = [
-    { value: "Dog", label: t("dashboard:reportPet.dog", "Dog") },
-    { value: "Cat", label: t("dashboard:reportPet.cat", "Cat") },
-    { value: "Bird", label: t("dashboard:reportPet.bird", "Bird") },
-    { value: "Other", label: t("dashboard:reportPet.other", "Other") },
-  ];
-
-  const genderOptions = [
-    { value: "Male", label: t("dashboard:reportPet.male", "Male") },
-    { value: "Female", label: t("dashboard:reportPet.female", "Female") },
-    { value: "Unknown", label: t("dashboard:reportPet.unknown", "Unknown") },
-  ];
-
-  const handleChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-
-  const handleImageChange = (e) => {
-    const files = Array.from(e.target.files || []);
-    setImages((prev) => [...prev, ...files]);
-    const previews = files.map((file) => URL.createObjectURL(file));
-    setImagePreviews((prev) => [...prev, ...previews]);
+  const onFiles = (event) => {
+    const files = Array.from(event.target.files || []);
+    setImages((current) => [...current, ...files]);
+    setPreviews((current) => [...current, ...files.map((file) => URL.createObjectURL(file))]);
   };
 
-  const removeImage = (index) => {
-    setImages(images.filter((_, i) => i !== index));
-    setImagePreviews(imagePreviews.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const submit = async (event) => {
+    event.preventDefault();
     setLoading(true);
+    setError("");
+    const form = new FormData(event.currentTarget);
+    const payload = new FormData();
+    payload.append("type", type);
+    ["title", "description", "species", "breed", "gender", "color", "dateLostOrFound", "contactPhone", "contactEmail"].forEach((key) => {
+      payload.append(key, String(form.get(key) || ""));
+    });
+    payload.append("location", JSON.stringify({
+      type: "Point",
+      coordinates: [21.01178, 52.22977],
+      city: String(form.get("city") || ""),
+    }));
+    images.forEach((file) => payload.append("images", file));
     try {
-      const data = new FormData();
-      Object.keys(formData).forEach((key) => {
-        if (key === "location") {
-          data.append(
-            "location",
-            JSON.stringify({
-              type: "Point",
-              coordinates: [21.01178, 52.22977],
-              city: formData.location,
-            })
-          );
-        } else {
-          data.append(key, formData[key]);
-        }
-      });
-      images.forEach((img) => data.append("images", img));
-
-      await createLostFound(data, getTokenRef.current);
+      await createLostFound(payload, getToken);
       router.push("/dashboard/lost-found");
-    } catch (error) {
-      console.error("Error creating report:", error);
-      alert("Failed to create report. Please try again.");
-    } finally {
+    } catch {
+      setError("Nie udało się zapisać zgłoszenia.");
       setLoading(false);
     }
   };
 
   return (
-    <div className="marketing-ui mx-auto max-w-3xl p-4 sm:p-6 lg:p-8">
-      <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white md:text-[1.75rem]">
-          {t("dashboard:reportPet.title", "Report a Pet")}
-        </h1>
-        <p className="mt-1.5 text-sm text-[#64748B] dark:text-gray-400">
-          {t(
-            "dashboard:reportPet.subtitle",
-            "Share details so the community can help reunite pets faster."
-          )}
-        </p>
+    <>
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">{type === "Found" ? "Znalezione" : "Zaginione"}</p>
+          <h1>{type === "Found" ? "Znalazłem zwierzaka" : "Zgłoś zaginięcie"}</h1>
+          <p>Im więcej konkretów, tym szybciej ktoś może pomóc.</p>
+        </div>
       </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="border border-[#E2E8F0] bg-white dark:border-dark-divider dark:bg-dark-card"
-      >
-        <div className="space-y-6 px-5 py-6 sm:px-8 sm:py-7">
-          <div>
-            <p className={labelClass}>
-              {t("dashboard:reportPet.whatReporting", "What are you reporting?")}
-            </p>
-            <div className="mt-1.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, type: "Lost" })}
-                className={`flex items-center gap-3 border px-4 py-4 text-left transition ${
-                  formData.type === "Lost"
-                    ? "border-red-500 bg-red-50 dark:bg-red-950/30"
-                    : "border-[#E2E8F0] hover:border-[#CBD5E1] dark:border-dark-divider dark:hover:border-[#494952]"
-                }`}
-              >
-                <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center ${
-                    formData.type === "Lost"
-                      ? "bg-red-500/15 text-red-600 dark:bg-red-500/20 dark:text-red-300"
-                      : "bg-[#F1F5F9] text-[#64748B] dark:bg-[#3A3A3C] dark:text-gray-200"
-                  }`}
-                >
-                  <SearchX className="h-5 w-5" strokeWidth={2} />
-                </span>
-                <span
-                  className={`text-sm font-bold ${
-                    formData.type === "Lost"
-                      ? "text-red-700 dark:text-red-300"
-                      : "text-[#64748B] dark:text-gray-300"
-                  }`}
-                >
-                  {t("dashboard:reportPet.lostPet", "I lost a pet")}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, type: "Found" })}
-                className={`flex items-center gap-3 border px-4 py-4 text-left transition ${
-                  formData.type === "Found"
-                    ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30"
-                    : "border-[#E2E8F0] hover:border-[#CBD5E1] dark:border-dark-divider dark:hover:border-[#494952]"
-                }`}
-              >
-                <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center ${
-                    formData.type === "Found"
-                      ? "bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300"
-                      : "bg-[#F1F5F9] text-[#64748B] dark:bg-[#3A3A3C] dark:text-gray-200"
-                  }`}
-                >
-                  <SearchCheck className="h-5 w-5" strokeWidth={2} />
-                </span>
-                <span
-                  className={`text-sm font-bold ${
-                    formData.type === "Found"
-                      ? "text-emerald-700 dark:text-emerald-300"
-                      : "text-[#64748B] dark:text-gray-300"
-                  }`}
-                >
-                  {t("dashboard:reportPet.foundPet", "I found a pet")}
-                </span>
-              </button>
-            </div>
+      <form className="form-layout" onSubmit={submit}>
+        <section className="panel form-panel">
+          <div className="tabs" style={{ marginBottom: 20 }}>
+            <button type="button" aria-pressed={type === "Lost"} onClick={() => setType("Lost")}>Zaginione</button>
+            <button type="button" aria-pressed={type === "Found"} onClick={() => setType("Found")}>Znalezione</button>
           </div>
-
-          <div>
-            <label className={labelClass}>
-              {t("dashboard:reportPet.titleLabel", "Title")}
+          <div className="form-grid">
+            <label className="field full"><span>Tytuł</span><input name="title" required placeholder="Na przykład rudy kot, okolica Mokotowa" /></label>
+            <label className="field"><span>Gatunek</span>
+              <select name="species" defaultValue="Dog">
+                <option value="Dog">Pies</option>
+                <option value="Cat">Kot</option>
+                <option value="Bird">Ptak</option>
+                <option value="Other">Inne</option>
+              </select>
             </label>
-            <input
-              required
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              placeholder={t(
-                "dashboard:reportPet.titlePlaceholder",
-                "e.g. Small white poodle found near City Center"
-              )}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>
-              {t("dashboard:reportPet.descriptionLabel", "Description")}
+            <label className="field"><span>Rasa</span><input name="breed" placeholder="Jeśli znasz" /></label>
+            <label className="field"><span>Płeć</span>
+              <select name="gender" defaultValue="Unknown">
+                <option value="Unknown">Nie wiem</option>
+                <option value="Male">Samiec</option>
+                <option value="Female">Samica</option>
+              </select>
             </label>
-            <textarea
-              required
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows={4}
-              placeholder={t(
-                "dashboard:reportPet.descriptionPlaceholder",
-                "Provide details about the pet, collar, behaviors, exact location..."
-              )}
-              className={`${inputClass} !h-auto min-h-[110px] py-3`}
-            />
+            <label className="field"><span>Kolor</span><input name="color" /></label>
+            <label className="field"><span>Miasto</span><input name="city" required placeholder="Warszawa" /></label>
+            <label className="field"><span>Data</span><input name="dateLostOrFound" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></label>
+            <label className="field"><span>Telefon</span><input name="contactPhone" /></label>
+            <label className="field"><span>E-mail</span><input name="contactEmail" type="email" /></label>
+            <label className="field full"><span>Opis</span><textarea name="description" required placeholder="Wygląd, obroża, miejsce i godzina." /></label>
+            <label className="upload-box full">
+              <strong>Dodaj zdjęcia</strong>
+              <small>JPG lub PNG</small>
+              <input type="file" accept="image/*" multiple onChange={onFiles} />
+            </label>
           </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className={labelClass}>
-                {t("dashboard:reportPet.species", "Species")}
-              </label>
-              <div className="mt-0">
-                <CustomSelect
-                  variant="filter"
-                  tone="light"
-                  value={formData.species}
-                  onChange={(v) => setFormData({ ...formData, species: v })}
-                  options={speciesOptions}
-                  ariaLabel={t("dashboard:reportPet.species", "Species")}
-                />
-              </div>
-            </div>
-            <div>
-              <label className={labelClass}>
-                {t("dashboard:reportPet.gender", "Gender")}
-              </label>
-              <div className="mt-0">
-                <CustomSelect
-                  variant="filter"
-                  tone="light"
-                  value={formData.gender}
-                  onChange={(v) => setFormData({ ...formData, gender: v })}
-                  options={genderOptions}
-                  ariaLabel={t("dashboard:reportPet.gender", "Gender")}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className={labelClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#2563EB]" />
-                  {t("dashboard:reportPet.location", "Location (City/Area)")}
-                </span>
-              </label>
-              <input
-                required
-                type="text"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder={t(
-                  "dashboard:reportPet.locationPlaceholder",
-                  "e.g. Warsaw, Mokotów"
-                )}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className={labelClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-[#2563EB]" />
-                  {t("dashboard:reportPet.date", "Date")}
-                </span>
-              </label>
-              <input
-                required
-                type="date"
-                name="dateLostOrFound"
-                value={formData.dateLostOrFound}
-                onChange={handleChange}
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 border-t border-[#E2E8F0] pt-6 dark:border-dark-divider sm:grid-cols-2">
-            <div>
-              <label className={labelClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-[#2563EB]" />
-                  {t("dashboard:reportPet.contactPhone", "Contact Phone")}
-                </span>
-              </label>
-              <input
-                type="tel"
-                name="contactPhone"
-                value={formData.contactPhone}
-                onChange={handleChange}
-                placeholder="e.g. +48 123 456 789"
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className={labelClass}>
-                <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5 text-[#2563EB]" />
-                  {t("dashboard:reportPet.contactEmail", "Contact Email")}
-                </span>
-              </label>
-              <input
-                type="email"
-                name="contactEmail"
-                value={formData.contactEmail}
-                onChange={handleChange}
-                placeholder="your@email.com"
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          <div className="border-t border-[#E2E8F0] pt-6 dark:border-dark-divider">
-            <p className={labelClass}>{t("dashboard:reportPet.photos", "Photos")}</p>
-            <div className="mt-1.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <label className="flex aspect-square cursor-pointer flex-col items-center justify-center border-2 border-dashed border-[#2563EB]/40 bg-[#EEF2FF] text-[#2563EB] transition hover:border-[#2563EB] hover:bg-[#DBEAFE] dark:bg-[#2563EB]/10">
-                <UploadCloud className="mb-2 h-7 w-7" />
-                <span className="px-2 text-center text-xs font-semibold">
-                  {t("dashboard:reportPet.addPhoto", "Add Photo")}
-                </span>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                />
-              </label>
-              {imagePreviews.map((src, i) => (
-                <div
-                  key={i}
-                  className="group relative aspect-square overflow-hidden border border-[#E2E8F0] dark:border-dark-divider"
-                >
-                  <Image src={src} alt={`Preview ${i + 1}`} fill className="object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(i)}
-                    className="absolute right-2 top-2 bg-[#0F172A]/70 p-1.5 text-white transition"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
+          {previews.length > 0 && (
+            <div className="upload-thumbs">
+              {previews.map((src, index) => (
+                <div className="upload-thumb" key={src}>
+                  <img src={src} alt="" />
+                  <button type="button" aria-label="Usuń zdjęcie" onClick={() => {
+                    setImages((current) => current.filter((_, item) => item !== index));
+                    setPreviews((current) => current.filter((_, item) => item !== index));
+                  }}>×</button>
                 </div>
               ))}
             </div>
+          )}
+          {error ? <p className="form-error">{error}</p> : null}
+          <div className="form-actions">
+            <span className="form-hint">Zgłoszenie pojawi się na publicznej liście.</span>
+            <button className="btn btn-primary" type="submit" disabled={loading}>{loading ? "Zapisywanie…" : "Opublikuj zgłoszenie"}</button>
           </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-3 border-t border-[#E2E8F0] px-5 py-4 dark:border-dark-divider sm:px-8">
-          <Link href="/dashboard/lost-found" className={ghostBtn}>
-            {t("dashboard:addPet.cancel", "Cancel")}
-          </Link>
-          <button type="submit" disabled={loading} className={primaryBtn}>
-            {loading
-              ? t("dashboard:reportPet.submitting", "Submitting...")
-              : t("dashboard:reportPet.submit", "Submit Report")}
-          </button>
-        </div>
+        </section>
       </form>
-    </div>
+    </>
+  );
+}
+
+export default function NewLostFoundPage() {
+  return (
+    <Suspense fallback={null}>
+      <ReportForm />
+    </Suspense>
   );
 }

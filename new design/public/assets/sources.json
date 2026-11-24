@@ -1,0 +1,106 @@
+{
+  "hero.jpg": {
+    "url": "https://images.unsplash.com/photo-1552053831-71594a27632d?w=1400&q=88&fit=crop",
+    "description": "Golden retriever puppy seated outdoors; portrait orientation"
+  },
+  "adoption.jpg": {
+    "url": "https://rafraf.pl/home/hero-hug.jpg",
+    "description": "Woman hugging a rescue-style dog in a green park; original RafRaf image"
+  },
+  "support.jpg": {
+    "url": "https://rafraf.pl/home/feed-pets.jpg",
+    "description": "Person pouring food into a dog bowl; original RafRaf image"
+  },
+  "lost.jpg": {
+    "url": "https://rafraf.pl/_next/image?url=%2Fhome%2Flost-found.jpg&w=1200&q=75",
+    "description": "Small white dog running toward woman in a sunlit residential street; original RafRaf image"
+  },
+  "guide-home.jpg": {
+    "url": "https://rafraf.pl/home/cta-family.jpg",
+    "description": "Family walking a dog in a park; original RafRaf image"
+  },
+  "guide-dog.jpg": {
+    "url": "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=1000&q=85",
+    "description": "Corgi puppy on orange studio background"
+  },
+  "guide-cat.jpg": {
+    "url": "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?auto=format&fit=crop&w=1000&q=85",
+    "description": "Ginger tabby cat against mustard-yellow studio background"
+  },
+  "pet-max.jpg": {
+    "url": "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?auto=format&fit=crop&w=850&q=85",
+    "description": "German shepherd close-up outdoors"
+  },
+  "pet-luna.jpg": {
+    "url": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=850&q=85",
+    "description": "Black and white domestic cat against a green wall"
+  },
+  "pet-reksio.jpg": {
+    "url": "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=850&q=85",
+    "description": "Happy beagle outdoors"
+  },
+  "pet-mila.jpg": {
+    "url": "https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=850&q=85",
+    "description": "Green-eyed tabby cat against blue sky"
+  },
+  "pet-hill.jpg": {
+    "url": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=850&q=85",
+    "description": "French bulldog wearing yellow sweater against blue studio background"
+  },
+  "pet-kicia.jpg": {
+    "url": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=850&q=85",
+    "description": "Ginger cat indoors"
+  },
+  "pet-burek.jpg": {
+    "url": "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=850&q=85",
+    "description": "Golden retriever puppy outdoors"
+  },
+  "pet-fafik.jpg": {
+    "url": "https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=850&q=85",
+    "description": "Fluffy golden dog wearing white sunglasses"
+  },
+  "lucide.min.js": {
+    "url": "https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js",
+    "description": "Lucide 0.468.0 UMD icon library"
+  },
+  "pet-burek-gallery.webp": {
+    "description": "Illustrative AI-generated second gallery photo of burek, using the original listing photo as the identity reference. Website design demo only.",
+    "source": "Built-in ImageGen",
+    "prompt": "Preserve the specific animal identity, coat markings, age and colors from the original photo. Show a different natural relaxed pose with the full animal visible in landscape framing. No people, other animals, text or watermark."
+  },
+  "pet-luna-gallery.webp": {
+    "description": "Illustrative AI-generated second gallery photo of luna, using the original listing photo as the identity reference. Website design demo only.",
+    "source": "Built-in ImageGen",
+    "prompt": "Preserve the specific animal identity, coat markings, age and colors from the original photo. Show a different natural relaxed pose with the full animal visible in landscape framing. No people, other animals, text or watermark."
+  },
+  "pet-max-gallery.webp": {
+    "description": "Illustrative AI-generated second gallery photo of max, using the original listing photo as the identity reference. Website design demo only.",
+    "source": "Built-in ImageGen",
+    "prompt": "Preserve the specific animal identity, coat markings, age and colors from the original photo. Show a different natural relaxed pose with the full animal visible in landscape framing. No people, other animals, text or watermark."
+  },
+  "pet-mila-gallery.webp": {
+    "description": "Illustrative AI-generated second gallery photo of mila, using the original listing photo as the identity reference. Website design demo only.",
+    "source": "Built-in ImageGen",
+    "prompt": "Preserve the specific animal identity, coat markings, age and colors from the original photo. Show a different natural relaxed pose with the full animal visible in landscape framing. No people, other animals, text or watermark."
+  },
+  "pet-reksio-gallery.webp": {
+    "description": "Illustrative AI-generated second gallery photo of reksio, using the original listing photo as the identity reference. Website design demo only.",
+    "source": "Built-in ImageGen",
+    "prompt": "Preserve the specific animal identity, coat markings, age and colors from the original photo. Show a different natural relaxed pose with the full animal visible in landscape framing. No people, other animals, text or watermark."
+  },
+  "pet-kicia-gallery.webp": {
+    "description": "Illustrative AI-generated second gallery photo of kicia, using the original listing photo as the identity reference. Website design demo only.",
+    "source": "Built-in ImageGen",
+    "prompt": "Preserve the specific animal identity, coat markings, age and colors from the original photo. Show a different natural relaxed pose with the full animal visible in landscape framing. No people, other animals, text or watermark."
+  },
+  "pet-hill-gallery.webp": {
+    "description": "Illustrative AI-generated second gallery photo of hill, using the original listing photo as the identity reference. Website design demo only.",
+    "source": "Built-in ImageGen",
+    "prompt": "Preserve the specific animal identity, coat markings, age and colors from the original photo. Show a different natural relaxed pose with the full animal visible in landscape framing. No people, other animals, text or watermark."
+  },
+  "pet-fafik-gallery.webp": {
+    "description": "Illustrative AI-generated second gallery photo of fafik, using the original listing photo as the identity reference. Website design demo only.",
+    "source": "Built-in ImageGen",
+    "prompt": "Preserve the specific animal identity, coat markings, age and colors from the original photo. Show a different natural relaxed pose with the full animal visible in landscape framing. No people, other animals, text or watermark."
+  }
+}
