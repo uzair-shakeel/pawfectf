@@ -1,5 +1,5 @@
 // backend/controllers/userController.js
-const { User } = require("../models");
+const { User, Pet } = require("../models");
 
 // Get all users (Admin route)
 exports.getAllUsers = async (req, res) => {
@@ -81,6 +81,8 @@ exports.getPublicUserInfo = async (req, res) => {
       totalSales: user.totalSales,
       memberSince: user.createdAt,
       phoneNumbers: user.phoneNumbers,
+      city: user.city || "",
+      accountType: user.accountType || "",
       socialMedia: {
         instagram: user?.socialMedia?.instagram || "",
         facebook: user?.socialMedia?.facebook || "",
@@ -186,7 +188,10 @@ exports.updateProfile = async (req, res) => {
     } else if (updateData.image || updateData.profilePicture) {
       // Accept direct URL strings from body if provided
       const directUrl = updateData.image || updateData.profilePicture;
-      if (typeof directUrl === "string" && /^https?:\/\//.test(directUrl)) {
+      if (
+        typeof directUrl === "string" &&
+        (/^https?:\/\//.test(directUrl) || directUrl.startsWith("/api/uploads/"))
+      ) {
         updateData.image = directUrl;
         updateData.profilePicture = directUrl;
         console.log("[updateProfile] Using direct URL from body for image:", directUrl);
@@ -1116,6 +1121,80 @@ exports.resetInteractions = async (req, res) => {
     res.json({ message: "Discovery interactions reset successfully" });
   } catch (error) {
     console.error("Error resetting interactions:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+exports.getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select("-password");
+    if (!user) return res.status(404).json({ message: "User not found" });
+    const data = user.toObject();
+    data.image = data.image || data.profilePicture;
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+exports.savePet = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    const pet = await Pet.findById(req.body.petId);
+    if (!pet || (pet.status !== "Approved" && String(pet.createdBy) !== String(req.userId))) {
+      return res.status(404).json({ message: "Pet not found" });
+    }
+    if (req.body.saved === false) {
+      user.savedPets.pull(pet._id);
+    } else if (!user.savedPets.some((id) => String(id) === String(pet._id))) {
+      user.savedPets.push(pet._id);
+    }
+    await user.save();
+    res.json({ ok: true, favorites: user.savedPets.map(String) });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+exports.saveCarePlan = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    const item = {
+      id: String(req.body.id || ""),
+      recipient: String(req.body.recipient || "").slice(0, 150),
+      food: String(req.body.food || "").slice(0, 120),
+      amount: Number(req.body.amount) || 0,
+      day: String(req.body.day || "").slice(0, 10),
+      note: String(req.body.note || "").slice(0, 1000),
+      status: ["planned", "complete", "completed"].includes(req.body.status)
+        ? req.body.status
+        : "planned",
+    };
+    if (!item.id) return res.status(400).json({ message: "Missing plan id" });
+    const plans = Array.isArray(user.carePlans) ? user.carePlans : [];
+    const index = plans.findIndex((plan) => plan && plan.id === item.id);
+    if (index >= 0) plans[index] = { ...plans[index], ...item };
+    else plans.push(item);
+    user.carePlans = plans;
+    user.markModified("carePlans");
+    await user.save();
+    res.json({ donation: item });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+exports.deleteCarePlan = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    user.carePlans = (user.carePlans || []).filter((plan) => plan?.id !== req.params.planId);
+    user.markModified("carePlans");
+    await user.save();
+    res.json({ ok: true });
+  } catch (error) {
     res.status(500).json({ message: "Server error" });
   }
 };

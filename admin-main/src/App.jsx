@@ -1,11 +1,9 @@
-import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Routes, Route, Navigate, useLocation, Link } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import { ChevronRight, Menu, Moon, Palette, Sun, X, Check } from "lucide-react";
 
-// Components
 import Sidebar from "./components/shared/Sidebar";
-
-// Pages
 import LoginPage from "./pages/LoginPage";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
@@ -17,56 +15,173 @@ import FoodDonations from "./pages/FoodDonations";
 import FoodPackages from "./pages/FoodPackages";
 import FoodPetApprovals from "./pages/FoodPetApprovals";
 
+const PAGE_TITLES = {
+  "/": "Dashboard",
+  "/users": "Users",
+  "/pets": "Pets",
+  "/adoption-requests": "Adoption requests",
+  "/lost-found": "Lost & found",
+  "/food-donations": "Food donations",
+  "/food-packages": "Food packages",
+  "/food-pet-approvals": "Pet approvals",
+  "/settings": "Settings",
+};
+
+const PALETTES = [
+  { id: "coconut", label: "Coconut", hint: "Cream and warm brown" },
+  { id: "coast", label: "Coast", hint: "Sand and deep teal" },
+  { id: "forest", label: "Forest", hint: "Stone and moss" },
+];
+
 function App() {
   const isLoggedIn = localStorage.getItem("adminLoggedIn") === "true";
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-slate-950">
+      <>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: "#1e293b",
-              color: "#e2e8f0",
-              border: "1px solid #334155",
-            },
-            success: {
-              style: {
-                background: "#064e3b",
-                color: "#86efac",
-                border: "1px solid #059669",
-              },
-            },
-            error: {
-              style: {
-                background: "#7f1d1d",
-                color: "#fca5a5",
-                border: "1px solid #dc2626",
-              },
-            },
-          }}
-        />
-      </div>
+        <AdminToaster />
+      </>
     );
   }
 
   return (
-    <div className="flex h-screen bg-slate-950 text-slate-200">
-      {/* Background with blur */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 opacity-80" />
-      </div>
+    <>
+      <AdminShell />
+      <AdminToaster />
+    </>
+  );
+}
 
-      {/* Content */}
-      <div className="relative z-10 flex w-full h-full">
-        <Sidebar />
-        <main className="flex-1 relative overflow-auto">
+function AdminShell() {
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [mode, setMode] = useState(
+    () => document.documentElement.dataset.mode || "light"
+  );
+  const [palette, setPalette] = useState(
+    () => document.documentElement.dataset.palette || "coconut"
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.mode = mode;
+    document.documentElement.dataset.palette = palette;
+    localStorage.setItem("rafraf-mode", mode);
+    localStorage.setItem("rafraf-palette", palette);
+  }, [mode, palette]);
+
+  useEffect(() => {
+    setSidebarOpen(false);
+    setAppearanceOpen(false);
+  }, [location.pathname]);
+
+  const title = PAGE_TITLES[location.pathname] || "Admin";
+
+  return (
+    <div className={`admin-shell${sidebarOpen ? " sidebar-open" : ""}`}>
+      {sidebarOpen && (
+        <button
+          className="sidebar-backdrop"
+          aria-label="Close menu"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className="dash-workspace">
+        <header className="dash-topbar">
+          <div className="topbar-left">
+            <button
+              className="icon-btn sidebar-toggle"
+              type="button"
+              aria-label="Open menu"
+              onClick={() => setSidebarOpen(true)}
+            >
+              <Menu />
+            </button>
+            <Link to="/">Admin</Link>
+            <ChevronRight className="crumb" />
+            <span>{title}</span>
+          </div>
+          <div className="topbar-actions">
+            <button
+              className="icon-btn"
+              type="button"
+              aria-label={mode === "dark" ? "Switch to light" : "Switch to dark"}
+              onClick={() => setMode((m) => (m === "dark" ? "light" : "dark"))}
+            >
+              {mode === "dark" ? <Sun /> : <Moon />}
+            </button>
+            <div className="appearance-control">
+              <button
+                className="icon-btn"
+                type="button"
+                aria-label="Appearance"
+                aria-expanded={appearanceOpen}
+                onClick={() => setAppearanceOpen((v) => !v)}
+              >
+                <Palette />
+              </button>
+              {appearanceOpen && (
+                <div className="appearance-panel">
+                  <div className="appearance-panel-title">
+                    <span>Appearance</span>
+                    <button
+                      className="icon-btn"
+                      type="button"
+                      aria-label="Close appearance"
+                      onClick={() => setAppearanceOpen(false)}
+                    >
+                      <X />
+                    </button>
+                  </div>
+                  <p className="appearance-label">Nature colors</p>
+                  <div className="palette-picker" role="group" aria-label="Color palette">
+                    {PALETTES.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-palette-option={item.id}
+                        aria-pressed={palette === item.id}
+                        onClick={() => setPalette(item.id)}
+                      >
+                        <span className={`palette-dot ${item.id === "coconut" ? "" : item.id}`} />
+                        <span>
+                          {item.label}
+                          <small>{item.hint}</small>
+                        </span>
+                        <Check className="check" />
+                      </button>
+                    ))}
+                  </div>
+                  <p className="appearance-label">Display mode</p>
+                  <div className="mode-picker" role="group" aria-label="Display mode">
+                    <button
+                      type="button"
+                      aria-pressed={mode === "light"}
+                      onClick={() => setMode("light")}
+                    >
+                      <Sun />
+                      <span>Light</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={mode === "dark"}
+                      onClick={() => setMode("dark")}
+                    >
+                      <Moon />
+                      <span>Dark</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+        <main className="dash-main">
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/users" element={<Users />} />
@@ -81,34 +196,23 @@ function App() {
           </Routes>
         </main>
       </div>
-
-      {/* Toast notifications */}
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 4000,
-          style: {
-            background: "#1e293b",
-            color: "#e2e8f0",
-            border: "1px solid #334155",
-          },
-          success: {
-            style: {
-              background: "#064e3b",
-              color: "#86efac",
-              border: "1px solid #059669",
-            },
-          },
-          error: {
-            style: {
-              background: "#7f1d1d",
-              color: "#fca5a5",
-              border: "1px solid #dc2626",
-            },
-          },
-        }}
-      />
     </div>
+  );
+}
+
+function AdminToaster() {
+  return (
+    <Toaster
+      position="top-right"
+      toastOptions={{
+        duration: 4000,
+        style: {
+          background: "#fffcf7",
+          color: "#382a22",
+          border: "1px solid #d9cec0",
+        },
+      }}
+    />
   );
 }
 

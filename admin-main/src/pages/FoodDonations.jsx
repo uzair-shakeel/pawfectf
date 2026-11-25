@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AdminSelect from "../components/shared/AdminSelect";
 import { Search, Eye, Heart, Clock, CheckCircle, Truck, X, User } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import axios from 'axios';
@@ -90,7 +91,7 @@ const FoodDonations = () => {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="w-full">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white mb-2">Food Donations</h1>
         <p className="text-gray-400">Manage and track all food donations</p>
@@ -118,8 +119,8 @@ const FoodDonations = () => {
 
       {/* Search & Filters */}
       <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 mb-6">
-        <div className="flex flex-col lg:flex-row gap-4">
-          <div className="flex-1 relative">
+        <div className="flex items-center gap-4">
+          <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
@@ -129,19 +130,20 @@ const FoodDonations = () => {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <select
-            className="px-4 py-2 bg-gray-700 border border-gray-600 text-white rounded-lg focus:ring-2 focus:ring-blue-500"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="all">All Status</option>
-            <option value="pending">Pending</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="preparing">Preparing</option>
-            <option value="delivered">Delivered</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+          <div style={{ width: 260, flex: "none" }}>
+            <AdminSelect
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="preparing">Preparing</option>
+              <option value="delivered">Delivered</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </AdminSelect>
+          </div>
         </div>
       </div>
 
@@ -169,8 +171,8 @@ const FoodDonations = () => {
 
               return (
                 <div key={donation._id} className="p-6 hover:bg-gray-700/50 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 flex-1">
+                  <div className="flex items-center justify-between gap-6">
+                    <div className="flex items-center gap-4 min-w-0 flex-1">
                       <img
                         src={petImage}
                         alt={petName}
@@ -186,36 +188,35 @@ const FoodDonations = () => {
                             </span>
                           )}
                         </div>
-                        <p className="text-md text-gray-400">
-                          {donation.petId?.breed} • {donation.petId?.species}
-                        </p>
+                        {(donation.petId?.breed || donation.petId?.species) && (
+                          <p className="text-md text-gray-400">
+                            {[donation.petId?.breed, donation.petId?.species].filter(Boolean).join(" · ")}
+                          </p>
+                        )}
                         <p className="text-md text-gray-400">
                           Donated by {donorName} • ₹{donation.payment?.amount || donation.foodPackage?.amount || 0}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
-                        <div className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-md font-medium border ${statusConfig.color}`}>
-                          <statusConfig.icon className="h-4 w-4" />
-                          {statusConfig.label}
-                        </div>
-                        <p className="text-md text-gray-400 mt-1">
-                          {formatDate(donation.createdAt)}
-                        </p>
+                    <div className="flex items-center gap-4 flex-none">
+                      <div className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-md font-medium border ${statusConfig.color}`}>
+                        <statusConfig.icon className="h-4 w-4" />
+                        {statusConfig.label}
                       </div>
-
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => {
-                            setSelectedDonation(donation);
-                            setShowModal(true);
-                          }}
-                          className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </button>
+                      <p className="text-md text-gray-400" style={{ margin: 0, minWidth: 190, textAlign: "right" }}>
+                        {formatDate(donation.createdAt)}
+                      </p>
+                      <button
+                        onClick={() => {
+                          setSelectedDonation(donation);
+                          setShowModal(true);
+                        }}
+                        className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
+                        title="View details"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
 
                         {donation.status === 'pending' && (
                           <button
@@ -243,7 +244,6 @@ const FoodDonations = () => {
                             Delivered
                           </button>
                         )}
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -255,78 +255,115 @@ const FoodDonations = () => {
 
       {/* Donation Details Modal */}
       {showModal && selectedDonation && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-800 border border-gray-700 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-700">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-white">Donation Details</h3>
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="text-gray-400 hover:text-white"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
+        <div
+          onMouseDown={() => setShowModal(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 80,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 32,
+            background: "rgba(17, 14, 12, 0.55)",
+          }}
+        >
+          <div
+            onMouseDown={(event) => event.stopPropagation()}
+            className="bg-gray-800 border border-gray-700 rounded-lg"
+            style={{
+              width: "min(1100px, calc(100vw - 64px))",
+              maxHeight: "calc(100vh - 64px)",
+              overflow: "auto",
+              flexShrink: 0,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "24px 32px", borderBottom: "1px solid var(--line)" }}>
+              <div style={{ margin: 0, fontSize: 28, fontWeight: 650, color: "var(--ink)" }}>Donation Details</div>
+              <button
+                onClick={() => setShowModal(false)}
+                className="text-gray-400 hover:text-white"
+                aria-label="Close"
+              >
+                <X style={{ width: 26, height: 26 }} />
+              </button>
             </div>
 
-            <div className="p-6 space-y-6">
-              <div>
-                <h4 className="font-semibold text-white mb-3">Pet Information</h4>
-                <div className="text-gray-300 space-y-2">
-                  <p><span className="font-medium">Name:</span> {selectedDonation.petId?.title || 'Unknown'}</p>
-                  <p><span className="font-medium">Species:</span> {selectedDonation.petId?.species || 'Unknown'}</p>
-                  {selectedDonation.petId?.breed && (
-                    <p><span className="font-medium">Breed:</span> {selectedDonation.petId.breed}</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
-                  <User className="h-4 w-4" />
-                  Donor Information
-                </h4>
-                <div className="bg-gray-700/50 p-4 rounded-lg text-gray-300">
-                  <p><span className="font-medium">Name:</span> {selectedDonation.donorId?.firstName
-                    ? `${selectedDonation.donorId.firstName} ${selectedDonation.donorId.lastName || ''}`.trim()
-                    : 'Anonymous'}</p>
-                  {selectedDonation.donorId?.email && (
-                    <p><span className="font-medium">Email:</span> {selectedDonation.donorId.email}</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="font-semibold text-white mb-3">Donation Details</h4>
-                <div className="grid grid-cols-2 gap-4 text-gray-300">
-                  <div>
-                    <label className="text-md text-gray-400">Amount</label>
-                    <p className="text-lg font-semibold">₹{selectedDonation.payment?.amount || selectedDonation.foodPackage?.amount || 0}</p>
+            <div style={{ display: "grid", gap: 22, padding: "28px 32px 32px" }}>
+              <section style={{ display: "grid", gap: 14 }}>
+                <div style={{ fontSize: 22, fontWeight: 650, color: "var(--ink)" }}>Pet Information</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                  <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Name</div>
+                    <div style={{ fontSize: 22, fontWeight: 600, color: "var(--ink)" }}>{selectedDonation.petId?.title || "Unknown"}</div>
                   </div>
-                  <div>
-                    <label className="text-md text-gray-400">Status</label>
-                    <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-md border ${getStatusConfig(selectedDonation.status).color}`}>
+                  <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Species</div>
+                    <div style={{ fontSize: 22, fontWeight: 600, color: "var(--ink)" }}>{selectedDonation.petId?.species || "Unknown"}</div>
+                  </div>
+                  {selectedDonation.petId?.breed && (
+                    <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                      <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Breed</div>
+                      <div style={{ fontSize: 22, fontWeight: 600, color: "var(--ink)" }}>{selectedDonation.petId.breed}</div>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <section style={{ display: "grid", gap: 14 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 22, fontWeight: 650, color: "var(--ink)" }}>
+                  <User style={{ width: 26, height: 26 }} />
+                  Donor Information
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: selectedDonation.donorId?.email ? "1fr 1fr" : "1fr", gap: 16 }}>
+                  <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Name</div>
+                    <div style={{ fontSize: 22, fontWeight: 600, color: "var(--ink)" }}>
+                      {selectedDonation.donorId?.firstName
+                        ? `${selectedDonation.donorId.firstName} ${selectedDonation.donorId.lastName || ""}`.trim()
+                        : "Anonymous"}
+                    </div>
+                  </div>
+                  {selectedDonation.donorId?.email && (
+                    <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                      <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Email</div>
+                      <div style={{ fontSize: 22, fontWeight: 600, color: "var(--ink)" }}>{selectedDonation.donorId.email}</div>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <section style={{ display: "grid", gap: 14 }}>
+                <div style={{ fontSize: 22, fontWeight: 650, color: "var(--ink)" }}>Donation Details</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                  <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Amount</div>
+                    <div style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)" }}>₹{selectedDonation.payment?.amount || selectedDonation.foodPackage?.amount || 0}</div>
+                  </div>
+                  <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Status</div>
+                    <div className={`inline-flex items-center px-3 py-1 rounded-full text-md border ${getStatusConfig(selectedDonation.status).color}`} style={{ width: "fit-content" }}>
                       {getStatusConfig(selectedDonation.status).label}
                     </div>
                   </div>
-                  <div>
-                    <label className="text-md text-gray-400">Package Type</label>
-                    <p className="capitalize">{selectedDonation.foodPackage?.type || 'Standard'}</p>
+                  <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Package Type</div>
+                    <div style={{ fontSize: 22, fontWeight: 600, color: "var(--ink)", textTransform: "capitalize" }}>{selectedDonation.foodPackage?.type || "Standard"}</div>
                   </div>
-                  <div>
-                    <label className="text-md text-gray-400">Duration</label>
-                    <p className="capitalize">{selectedDonation.foodPackage?.duration?.replace('_', ' ') || 'N/A'}</p>
+                  <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)" }}>
+                    <div style={{ fontSize: 20, fontWeight: 600, color: "var(--muted)", marginBottom: 8 }}>Duration</div>
+                    <div style={{ fontSize: 22, fontWeight: 600, color: "var(--ink)", textTransform: "capitalize" }}>{selectedDonation.foodPackage?.duration?.replace("_", " ") || "N/A"}</div>
                   </div>
                 </div>
-              </div>
+              </section>
 
               {selectedDonation.donorMessage && (
-                <div>
-                  <h5 className="font-medium text-white mb-2">Donor Message</h5>
-                  <div className="bg-blue-900/20 border border-blue-800 p-4 rounded-lg">
-                    <p className="text-blue-300">{selectedDonation.donorMessage}</p>
+                <section style={{ display: "grid", gap: 14 }}>
+                  <div style={{ fontSize: 22, fontWeight: 650, color: "var(--ink)" }}>Donor Message</div>
+                  <div style={{ padding: "18px 20px", borderRadius: 10, background: "var(--light)", fontSize: 16, lineHeight: 1.6, color: "var(--ink)" }}>
+                    {selectedDonation.donorMessage}
                   </div>
-                </div>
+                </section>
               )}
             </div>
           </div>

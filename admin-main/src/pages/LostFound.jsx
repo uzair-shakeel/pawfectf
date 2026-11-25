@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import AdminSelect from "../components/shared/AdminSelect";
 import { lostFoundApi } from "../services/api";
 import { Search, Trash2, Shield, Eye } from "lucide-react";
 import toast from "react-hot-toast";
@@ -96,7 +97,7 @@ const LostFound = () => {
                         {entry.reporterId?.email || 'Unknown'}
                       </td>
                       <td className="p-4">
-                        <select
+                        <AdminSelect
                           className="bg-slate-800 border border-slate-700 text-md rounded px-2 py-1 text-slate-300 focus:outline-none focus:border-indigo-500"
                           value={entry.status}
                           onChange={(e) => handleStatusChange(entry._id, e.target.value)}
@@ -104,7 +105,7 @@ const LostFound = () => {
                           <option value="Active">Active</option>
                           <option value="Resolved">Resolved</option>
                           <option value="Archived">Archived</option>
-                        </select>
+                        </AdminSelect>
                       </td>
                       <td className="p-4 text-md text-slate-400">
                         {new Date(entry.createdAt).toLocaleDateString()}

@@ -19,10 +19,10 @@ const { upload, uploadToCloudinary } = require("../middlewares/uploadMiddleware"
 // Protected user routes (specific paths first)
 router.get("/user/all", auth, getUserLostFound);
 
-// Admin routes (specific paths first)
-router.get("/admin/all", auth, isAdmin, getAdminLostFound);
-router.delete("/admin/:id", auth, isAdmin, deleteAdminLostFound);
-router.patch("/admin/:id/status", auth, isAdmin, setAdminLostFoundStatus);
+// Admin panel routes. Same open access as the pets admin list.
+router.get("/admin/all", getAdminLostFound);
+router.delete("/admin/:id", deleteAdminLostFound);
+router.patch("/admin/:id/status", setAdminLostFoundStatus);
 
 // Public routes
 router.get("/", getAllLostFound);

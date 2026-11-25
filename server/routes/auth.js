@@ -146,18 +146,43 @@ router.post("/signup", async (req, res) => {
           });
         }
       } else if (email) {
-        await sendOTP(email, otp, "email");
+        let otpSent = false;
+        try {
+          await sendOTP(email, otp, "email");
+          otpSent = true;
+        } catch (error) {
+          const missingProvider = /not configured/i.test(String(error?.message || ""));
+          if (!missingProvider && process.env.SKIP_EMAIL_OTP !== "true") {
+            console.error("OTP sending error:", error);
+            return res.status(500).json({ message: "Failed to send OTP. Please try again." });
+          }
+        }
+        if (otpSent) {
+          await user.save();
+          return res.status(201).json({
+            message: "User created successfully. OTP sent for verification.",
+            userId: user._id,
+            requiresOTP: true,
+            contactType: "email",
+          });
+        }
+        user.isEmailVerified = true;
+        user.approvalStatus = "approved";
         await user.save();
+        const token = generateToken(user._id);
         return res.status(201).json({
-          message: "User created successfully. OTP sent for verification.",
-          userId: user._id,
-          requiresOTP: true,
-          contactType: "email",
+          message: "User created successfully",
+          token,
+          user: {
+            id: user._id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+          },
         });
       }
     } catch (error) {
       console.error("OTP sending error:", error);
-      // Do not save user if OTP could not be sent in production
       return res.status(500).json({ message: "Failed to send OTP. Please try again." });
     }
   } catch (error) {

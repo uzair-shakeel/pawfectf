@@ -19,6 +19,11 @@ router.use((req, res, next) => {
 // Get public user information (for car listings, etc.)
 router.get("/public/:id", userController.getPublicUserInfo);
 
+router.get("/me", auth, userController.getMe);
+router.post("/saved-pets", auth, userController.savePet);
+router.post("/care-plans", auth, userController.saveCarePlan);
+router.delete("/care-plans/:planId", auth, userController.deleteCarePlan);
+
 // @Protected Routes
 // Get user profile by _id (requires authentication)
 router.get("/:id", auth, userController.getUserById);

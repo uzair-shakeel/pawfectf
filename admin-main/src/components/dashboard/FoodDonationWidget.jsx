@@ -111,7 +111,7 @@ const FoodDonationWidget = () => {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg shadow p-6">
+      <div className="panel" style={{ padding: 22 }}>
         <div className="animate-pulse">
           <div className="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -130,75 +130,37 @@ const FoodDonationWidget = () => {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow">
-      <div className="p-6 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-          <Heart className="h-5 w-5 text-red-600" />
-          Food Donations Overview
-        </h3>
+    <section className="panel">
+      <div className="panel-head">
+        <h2>Food donations</h2>
+        <Heart size={20} />
       </div>
-
-      <div className="p-6">
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {statCards.map((stat, index) => (
-            <div key={index} className="bg-gray-50 rounded-lg p-4">
-              <div className="flex items-center justify-between mb-2">
-                <div className={`p-2 rounded-lg ${stat.color}`}>
-                  <stat.icon className="h-4 w-4" />
-                </div>
-                <span className="text-sm text-green-600 font-medium">{stat.change}</span>
+      <div className="panel-body">
+        <div className="stats-grid cols-4" style={{ marginBottom: 8 }}>
+          {statCards.map((stat) => (
+            <article className="stat-card" key={stat.title} style={{ padding: '14px 16px' }}>
+              <div className="stat-top">
+                <span>{stat.title}</span>
+                <stat.icon />
               </div>
-              <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-              <p className="text-md text-gray-600">{stat.title}</p>
-            </div>
+              <div className="stat-value">{stat.value}</div>
+              <div className="stat-top" style={{ marginTop: 8 }}>{stat.change}</div>
+            </article>
           ))}
         </div>
-
-        {/* Recent Donations */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="font-medium text-gray-900">Recent Donations</h4>
-            <button className="text-md text-blue-600 hover:text-blue-700">View All</button>
+        {recentDonations.map((donation) => (
+          <div className="listing-row" key={donation.id}>
+            <strong>
+              {formatAmount(donation.amount)} for {donation.petName}
+              <span style={{ display: 'block', fontWeight: 400 }}>
+                {donation.donorName} · {donation.time}
+              </span>
+            </strong>
+            <span>{donation.status}</span>
           </div>
-
-          <div className="space-y-3">
-            {recentDonations.map((donation) => (
-              <div key={donation.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
-                    <Heart className="h-5 w-5 text-orange-600" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900">
-                      {formatAmount(donation.amount)} for {donation.petName}
-                    </p>
-                    <p className="text-md text-gray-600">
-                      by {donation.donorName} • {donation.time}
-                    </p>
-                  </div>
-                </div>
-                <span className={`px-2 py-1 rounded-full text-sm font-medium ${getStatusColor(donation.status)}`}>
-                  {donation.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <div className="grid grid-cols-2 gap-3">
-            <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors font-medium">
-              Manage Donations
-            </button>
-            <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
-              Food Packages
-            </button>
-          </div>
-        </div>
+        ))}
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import AdminSelect from "../components/shared/AdminSelect";
 import { motion } from "framer-motion";
 import {
   FiSearch,
@@ -165,7 +166,7 @@ const Users = () => {
         <div
           className={`w-12 h-12 bg-${color}-500/20 rounded-lg flex items-center justify-center`}
         >
-          <Icon className={`w-6 h-6 text-${color}-400`} />
+          <Icon className={`user-stat-icon text-${color}-400`} />
         </div>
       </div>
     </motion.div>
@@ -249,7 +250,7 @@ const Users = () => {
             />
           </div>
 
-          <select
+          <AdminSelect
             value={filterRole}
             onChange={(e) => setFilterRole(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
@@ -257,9 +258,9 @@ const Users = () => {
             <option value="">All Roles</option>
             <option value="user">User</option>
             <option value="admin">Admin</option>
-          </select>
+          </AdminSelect>
 
-          <select
+          <AdminSelect
             value={filterSellerType}
             onChange={(e) => setFilterSellerType(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
@@ -267,9 +268,9 @@ const Users = () => {
             <option value="">All Account Types</option>
             <option value="private">Private</option>
             <option value="company">Shelter / Org</option>
-          </select>
+          </AdminSelect>
 
-          <select
+          <AdminSelect
             value={filterBlocked}
             onChange={(e) => setFilterBlocked(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
@@ -277,9 +278,9 @@ const Users = () => {
             <option value="">All Status</option>
             <option value="false">Active</option>
             <option value="true">Blocked</option>
-          </select>
+          </AdminSelect>
 
-          <select
+          <AdminSelect
             value={filterApprovalStatus}
             onChange={(e) => setFilterApprovalStatus(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
@@ -288,7 +289,7 @@ const Users = () => {
             <option value="pending">Pending</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
-          </select>
+          </AdminSelect>
 
           <button
             onClick={resetFilters}
@@ -306,25 +307,25 @@ const Users = () => {
           <table className="w-full">
             <thead className="bg-slate-800/50">
               <tr>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
+                <th className="px-6 py-6 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
                   User
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
+                <th className="px-6 py-6 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
                   Role
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
+                <th className="px-6 py-6 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
                   Account Type
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
+                <th className="px-6 py-6 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
+                <th className="px-6 py-6 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
                   Approval Status
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
+                <th className="px-6 py-6 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
                   Joined
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
+                <th className="px-6 py-6 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -332,10 +333,10 @@ const Users = () => {
             <tbody className="divide-y divide-slate-700/50">
               {users.map((user) => (
                 <tr key={user._id} className="hover:bg-slate-800/25">
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-6">
                     <div className="flex items-center">
-                      <div className="h-10 w-10 bg-blue-500/20 rounded-full flex items-center justify-center">
-                        <span className="text-blue-400 font-medium">
+                      <div className="user-avatar bg-blue-500/20 text-blue-400">
+                        <span>
                           {user.firstName?.[0] || user.email?.[0] || "U"}
                         </span>
                       </div>
@@ -349,8 +350,8 @@ const Users = () => {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <select
+                  <td className="px-6 py-6">
+                    <AdminSelect
                       value={user.role}
                       onChange={(e) =>
                         handleRoleChange(user._id, e.target.value)
@@ -360,16 +361,16 @@ const Users = () => {
                     >
                       <option value="user">User</option>
                       <option value="admin">Admin</option>
-                    </select>
+                    </AdminSelect>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className="px-2 inline-flex text-sm leading-5 font-semibold rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                  <td className="px-6 py-6">
+                    <span className="user-pill text-sm font-semibold rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
                       {user.sellerType || "N/A"}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-6">
                     <span
-                      className={`px-2 inline-flex text-sm leading-5 font-semibold rounded-full border ${user.blocked
+                      className={`user-pill text-sm font-semibold rounded-full border ${user.blocked
                         ? "bg-red-500/20 text-red-400 border-red-500/30"
                         : "bg-green-500/20 text-green-400 border-green-500/30"
                         }`}
@@ -377,9 +378,9 @@ const Users = () => {
                       {user.blocked ? "Blocked" : "Active"}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-6">
                     <span
-                      className={`px-2 inline-flex text-sm leading-5 font-semibold rounded-full border ${user.approvalStatus === "approved"
+                      className={`user-pill text-sm font-semibold rounded-full border ${user.approvalStatus === "approved"
                         ? "bg-green-500/20 text-green-400 border-green-500/30"
                         : user.approvalStatus === "rejected"
                           ? "bg-red-500/20 text-red-400 border-red-500/30"
@@ -393,14 +394,14 @@ const Users = () => {
                           : "Pending"}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-slate-400 text-md">
+                  <td className="px-6 py-6 text-slate-400 text-md">
                     {new Date(user.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-6">
                     <div className="flex items-center space-x-2">
                       <button
                         onClick={() => handleViewUser(user)}
-                        className="p-2 text-slate-400 hover:text-blue-400 transition-colors"
+                        className="p-2 text-sky-400 hover:text-sky-300 transition-colors"
                         title="View Details"
                       >
                         <FiEye size={16} />
@@ -408,8 +409,8 @@ const Users = () => {
                       <button
                         onClick={() => handleToggleBlock(user._id)}
                         className={`p-2 transition-colors ${user.blocked
-                          ? "text-slate-400 hover:text-green-400"
-                          : "text-slate-400 hover:text-red-400"
+                          ? "text-teal-400 hover:text-teal-300"
+                          : "text-amber-400 hover:text-amber-300"
                           }`}
                         title={user.blocked ? "Unblock User" : "Block User"}
                         disabled={user.role === "admin"}
@@ -426,7 +427,7 @@ const Users = () => {
                         <>
                           <button
                             onClick={() => handleApproveUser(user._id)}
-                            className="p-2 text-slate-400 hover:text-green-400 transition-colors"
+                            className="p-2 text-green-400 hover:text-green-300 transition-colors"
                             title="Approve User"
                             disabled={user.role === "admin"}
                           >
@@ -439,7 +440,7 @@ const Users = () => {
                                 handleRejectUser(user._id, reason);
                               }
                             }}
-                            className="p-2 text-slate-400 hover:text-red-400 transition-colors"
+                            className="p-2 text-red-400 hover:text-red-300 transition-colors"
                             title="Reject User"
                             disabled={user.role === "admin"}
                           >
@@ -453,7 +454,7 @@ const Users = () => {
                           setUserToDelete(user);
                           setShowDeleteModal(true);
                         }}
-                        className="p-2 text-slate-400 hover:text-red-400 transition-colors"
+                        className="p-2 text-purple-400 hover:text-purple-300 transition-colors"
                         title="Delete User"
                         disabled={user.role === "admin"}
                       >
@@ -511,16 +512,28 @@ const Users = () => {
 
       {/* Delete Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div
+          onMouseDown={() => {
+            setShowDeleteModal(false);
+            setUserToDelete(null);
+          }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 80,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+            background: "rgba(17, 14, 12, 0.55)",
+          }}
+        >
             <div
-              className="fixed inset-0 transition-opacity"
-              aria-hidden="true"
+              onMouseDown={(event) => event.stopPropagation()}
+              className="bg-slate-800 rounded-lg text-left shadow-xl border border-slate-700"
+              style={{ width: "min(640px, calc(100vw - 64px))" }}
             >
-              <div className="absolute inset-0 bg-gray-500 opacity-75"></div>
-            </div>
-            <div className="inline-block align-bottom bg-slate-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-700">
-              <div className="bg-slate-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+              <div className="bg-slate-800 px-8 pt-7 pb-5">
                 <div className="sm:flex sm:items-start">
                   <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-500/20 sm:mx-0 sm:h-10 sm:w-10">
                     <FiTrash2 className="h-6 w-6 text-red-400" />
@@ -539,7 +552,7 @@ const Users = () => {
                   </div>
                 </div>
               </div>
-              <div className="bg-slate-700/50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+              <div className="bg-slate-700/50 px-8 py-5 sm:flex sm:flex-row-reverse">
                 <button
                   onClick={handleDeleteUser}
                   className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-md"
@@ -557,28 +570,45 @@ const Users = () => {
                 </button>
               </div>
             </div>
-          </div>
         </div>
       )}
 
       {/* User Details Modal */}
       {showUserModal && selectedUser && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div
+          onMouseDown={() => {
+            setShowUserModal(false);
+            setSelectedUser(null);
+          }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 80,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+            background: "rgba(17, 14, 12, 0.55)",
+          }}
+        >
             <div
-              className="fixed inset-0 transition-opacity"
-              aria-hidden="true"
+              onMouseDown={(event) => event.stopPropagation()}
+              className="bg-slate-800 rounded-lg text-left shadow-xl border border-slate-700"
+              style={{
+                width: "min(920px, calc(100vw - 64px))",
+                overflowWrap: "anywhere",
+              }}
             >
-              <div className="absolute inset-0 bg-gray-500 opacity-75"></div>
-            </div>
-            <div className="inline-block align-bottom bg-slate-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full border border-slate-700">
               <div className="bg-slate-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 <div className="sm:flex sm:items-start">
                   <div className="mt-3 text-center sm:mt-0 sm:text-left w-full">
                     <h3 className="text-lg leading-6 font-medium text-slate-200 mb-4">
                       User Details
                     </h3>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div
+                      className="grid grid-cols-2 gap-x-8 gap-y-4"
+                      style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}
+                    >
                       <div>
                         <label className="block text-md font-medium text-slate-400">
                           Name
@@ -663,7 +693,6 @@ const Users = () => {
                 </button>
               </div>
             </div>
-          </div>
         </div>
       )}
     </div>

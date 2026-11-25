@@ -85,6 +85,11 @@ const userSchema = new mongoose.Schema(
     passwordChangedAt: { type: Date },
     savedPets: [{ type: mongoose.Schema.Types.ObjectId, ref: "Pet" }],
     passedPets: [{ type: mongoose.Schema.Types.ObjectId, ref: "Pet" }],
+    city: { type: String, default: "" },
+    accountType: { type: String, default: "" },
+    contactMessages: { type: Boolean, default: true },
+    contactPhone: { type: Boolean, default: false },
+    carePlans: { type: [mongoose.Schema.Types.Mixed], default: [] },
   },
   { timestamps: true }
 );
@@ -172,7 +177,10 @@ const chatSchema = new mongoose.Schema({
   petId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Pet",
-    required: true,
+  },
+  lostFoundId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "LostFound",
   },
   lastMessage: {
     content: String,
@@ -251,7 +259,9 @@ const petSchema = new mongoose.Schema({
   // Location
   location: {
     type: { type: String, default: "Point" },
-    coordinates: { type: [Number], required: true }
+    coordinates: { type: [Number], required: true },
+    city: { type: String, default: "" },
+    region: { type: String, default: "" },
   },
 
   // Approval/Status
@@ -260,6 +270,8 @@ const petSchema = new mongoose.Schema({
     enum: ["Pending", "Approved", "Rejected"],
     default: "Pending"
   },
+  // false = owner draft, hidden from admin review. Missing/true = submitted.
+  submitted: { type: Boolean, default: false },
   type: {
     type: String,
     enum: ["adoption", "food_donation"],
@@ -325,7 +337,10 @@ const lostFoundSchema = new mongoose.Schema({
   images: { type: [String], default: [] },
   location: {
     type: { type: String, default: "Point" },
-    coordinates: { type: [Number], required: true }
+    coordinates: { type: [Number], required: true },
+    city: { type: String, default: "" },
+    region: { type: String, default: "" },
+    area: { type: String, default: "" },
   },
   dateLostOrFound: { type: Date, required: true },
   status: {
@@ -338,10 +353,10 @@ const lostFoundSchema = new mongoose.Schema({
 }, { timestamps: true });
 lostFoundSchema.index({ "location.coordinates": "2dsphere" });
 
-// Create models only if they haven't been compiled yet
-const User = mongoose.models.User || mongoose.model("User", userSchema);
-// For development: force re-compilation of models to pick up schema changes
+// For development: force re-compilation of models to pick up schema changes.
+// User must be registered again after this, or populate() cannot find it.
 if (process.env.NODE_ENV === "development" || !process.env.NODE_ENV) {
+  delete mongoose.models.User;
   delete mongoose.models.Message;
   delete mongoose.models.Chat;
   delete mongoose.models.Pet;
@@ -349,6 +364,7 @@ if (process.env.NODE_ENV === "development" || !process.env.NODE_ENV) {
   delete mongoose.models.LostFound;
 }
 
+const User = mongoose.models.User || mongoose.model("User", userSchema);
 const Message = mongoose.models.Message || mongoose.model("Message", messageSchema);
 const Chat = mongoose.models.Chat || mongoose.model("Chat", chatSchema);
 const Pet = mongoose.models.Pet || mongoose.model("Pet", petSchema);

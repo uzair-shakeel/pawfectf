@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AdminSelect from "../components/shared/AdminSelect";
 import { motion } from 'framer-motion';
 import { FiSearch, FiFilter, FiTrash2, FiEye, FiShoppingCart, FiRefreshCw, FiCheckCircle, FiClock, FiXCircle } from 'react-icons/fi';
 import { adoptionRequestApi } from '../services/api';
@@ -220,7 +221,7 @@ const AdoptionRequests = () => {
             />
           </div>
 
-          <select
+          <AdminSelect
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
@@ -230,9 +231,9 @@ const AdoptionRequests = () => {
             <option value="Fulfilled">Fulfilled</option>
             <option value="Expired">Expired</option>
             <option value="Cancelled">Cancelled</option>
-          </select>
+          </AdminSelect>
 
-          <select
+          <AdminSelect
             value={filterSpecies}
             onChange={(e) => setFilterSpecies(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
@@ -241,7 +242,7 @@ const AdoptionRequests = () => {
             {stats.requestsByMake?.map((make) => (
               <option key={make._id} value={make._id}>{make._id}</option>
             ))}
-          </select>
+          </AdminSelect>
 
           <button
             onClick={resetFilters}
@@ -303,7 +304,7 @@ const AdoptionRequests = () => {
 
             {/* Actions */}
             <div className="flex items-center justify-between">
-              <select
+              <AdminSelect
                 value={request.status || 'Active'}
                 onChange={(e) => handleStatusChange(request._id, e.target.value)}
                 className="text-sm bg-slate-800 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:outline-none focus:border-blue-500"
@@ -312,7 +313,7 @@ const AdoptionRequests = () => {
                 <option value="Fulfilled">Fulfilled</option>
                 <option value="Expired">Expired</option>
                 <option value="Cancelled">Cancelled</option>
-              </select>
+              </AdminSelect>
 
               <div className="flex space-x-2">
                 <button

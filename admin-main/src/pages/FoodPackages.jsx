@@ -6,7 +6,7 @@ const FoodPackages = () => {
   const [search, setSearch] = useState('');
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="w-full">
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-bold text-white">Food Packages</h1>

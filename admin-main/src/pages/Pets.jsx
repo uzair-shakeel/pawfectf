@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import AdminSelect from "../components/shared/AdminSelect";
 import { motion } from "framer-motion";
 import {
   FiSearch,
@@ -18,9 +20,8 @@ const Pets = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterMake, setFilterMake] = useState("");
+  const [filterSpecies, setFilterSpecies] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
-  const [filterCondition, setFilterCondition] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [petToDelete, setPetToDelete] = useState(null);
   const [showPetModal, setShowPetModal] = useState(false);
@@ -29,7 +30,7 @@ const Pets = () => {
   useEffect(() => {
     fetchPetStats();
     fetchPets();
-  }, [currentPage, searchTerm, filterMake, filterStatus, filterCondition]);
+  }, [currentPage, searchTerm, filterSpecies, filterStatus]);
 
   const fetchPetStats = async () => {
     try {
@@ -48,9 +49,8 @@ const Pets = () => {
         page: currentPage,
         limit: 20,
         search: searchTerm || undefined,
-        make: filterMake || undefined,
+        species: filterSpecies || undefined,
         status: filterStatus || undefined,
-        condition: filterCondition || undefined,
       };
 
       const response = await petApi.getAllPets(params);
@@ -97,20 +97,38 @@ const Pets = () => {
 
   const resetFilters = () => {
     setSearchTerm("");
-    setFilterMake("");
+    setFilterSpecies("");
     setFilterStatus("");
-    setFilterCondition("");
     setCurrentPage(1);
   };
 
-  const formatPrice = (price) => {
-    if (!price) return "N/A";
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(price);
+  const siteApi =
+    (import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api").replace(/\/$/, "");
+
+  const petImage = (src) => {
+    if (!src || typeof src !== "string") return "";
+    const upload = src.match(/\/api\/uploads\/([a-f0-9-]{36})/);
+    if (upload) return `${siteApi}/pets/media/${upload[1]}`;
+    if (/^https?:\/\//i.test(src)) return src;
+    return "";
+  };
+
+  const petTitle = (pet) => pet?.name || pet?.title || "Pet";
+
+  const ownerName = (pet) => {
+    const person = [pet?.createdBy?.firstName, pet?.createdBy?.lastName]
+      .filter(Boolean)
+      .join(" ");
+    return person || pet?.createdBy?.companyName || pet?.createdBy?.email || "—";
+  };
+
+  const petAge = (months) => {
+    const value = Number(months);
+    if (!Number.isFinite(value) || value < 0) return "—";
+    if (value < 12) return `${value} mo`;
+    const years = Math.floor(value / 12);
+    const rest = value % 12;
+    return rest ? `${years} yr ${rest} mo` : `${years} yr`;
   };
 
   const getStatusColor = (status) => {
@@ -130,19 +148,13 @@ const Pets = () => {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-slate-900/50 backdrop-blur-xl border border-slate-700/50 rounded-xl p-6"
+      className="pet-stat-card"
     >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-slate-400 text-md font-medium">{title}</p>
-          <p className="text-2xl font-bold text-slate-200 mt-1">{value}</p>
-        </div>
-        <div
-          className={`w-12 h-12 bg-${color}-500/20 rounded-lg flex items-center justify-center`}
-        >
-          <Icon className={`w-6 h-6 text-${color}-400`} />
-        </div>
+      <div className="pet-stat-top">
+        <p className={`pet-stat-label text-${color}-400`}>{title}</p>
+        <Icon className={`pet-stat-icon text-${color}-400`} />
       </div>
+      <p className="pet-stat-value">{value}</p>
     </motion.div>
   );
 
@@ -172,7 +184,7 @@ const Pets = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="pet-stat-grid">
         <StatCard
           title="Total Pets"
           value={stats.totalPets?.toLocaleString() || "0"}
@@ -217,20 +229,20 @@ const Pets = () => {
             />
           </div>
 
-          <select
-            value={filterMake}
-            onChange={(e) => setFilterMake(e.target.value)}
+          <AdminSelect
+            value={filterSpecies}
+            onChange={(e) => setFilterSpecies(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
           >
-            <option value="">All Breeds</option>
-            {stats.petsByMake?.map((make) => (
-              <option key={make._id} value={make._id}>
-                {make._id}
-              </option>
-            ))}
-          </select>
+            <option value="">All Species</option>
+            <option value="Dog">Dog</option>
+            <option value="Cat">Cat</option>
+            <option value="Bird">Bird</option>
+            <option value="Rabbit">Rabbit</option>
+            <option value="Other">Other</option>
+          </AdminSelect>
 
-          <select
+          <AdminSelect
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
@@ -239,20 +251,7 @@ const Pets = () => {
             <option value="Approved">Approved</option>
             <option value="Pending">Pending</option>
             <option value="Rejected">Rejected</option>
-          </select>
-
-          <select
-            value={filterCondition}
-            onChange={(e) => setFilterCondition(e.target.value)}
-            className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
-          >
-            <option value="">All Conditions</option>
-            <option value="excellent">Excellent</option>
-            <option value="very-good">Very Good</option>
-            <option value="good">Good</option>
-            <option value="fair">Fair</option>
-            <option value="poor">Poor</option>
-          </select>
+          </AdminSelect>
 
           <button
             onClick={resetFilters}
@@ -274,11 +273,11 @@ const Pets = () => {
             className="bg-slate-900/50 backdrop-blur-xl border border-slate-700/50 rounded-xl overflow-hidden hover:border-blue-500/30 transition-all duration-200"
           >
             {/* Pet Image */}
-            <div className="relative h-48 bg-slate-800">
-              {pet.images && pet.images.length > 0 ? (
+            <div className="relative bg-slate-800" style={{ height: 260 }}>
+              {petImage(pet.images?.[0]) ? (
                 <img
-                  src={pet.images[0]}
-                  alt={`${pet.make} ${pet.model}`}
+                  src={petImage(pet.images[0])}
+                  alt={petTitle(pet)}
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -301,7 +300,7 @@ const Pets = () => {
               {/* Price Badge */}
               <div className="absolute bottom-3 left-3">
                 <span className="px-2 py-1 bg-slate-900/80 text-slate-200 rounded-lg text-md font-bold">
-                  {formatPrice(pet.financialInfo?.priceNetto)}
+                  {pet.location?.city || pet.breed || pet.species || "Pet"}
                 </span>
               </div>
             </div>
@@ -309,25 +308,25 @@ const Pets = () => {
             {/* Pet Details */}
             <div className="p-4">
               <h3 className="text-lg font-semibold text-slate-200 mb-1">
-                {pet.make} {pet.model}
+                {petTitle(pet)}
               </h3>
-              <p className="text-slate-400 text-md mb-2">{pet.year}</p>
+              <p className="text-slate-400 text-md mb-2">
+                {[pet.breed, pet.species].filter(Boolean).join(" · ") || "—"}
+              </p>
 
               <div className="flex items-center justify-between text-sm text-slate-400 mb-3">
-                <span>{pet.petCondition?.overall || "N/A"}</span>
-                <span>{pet.mileage || "N/A"} km</span>
+                <span>{pet.gender || "—"}</span>
+                <span>{petAge(pet.ageMonths)}</span>
               </div>
 
               <div className="text-sm text-slate-400 mb-4">
-                <p>
-                  Owner: {pet.createdBy?.firstName} {pet.createdBy?.lastName}
-                </p>
+                <p>Owner: {ownerName(pet)}</p>
                 <p>Added: {new Date(pet.createdAt).toLocaleDateString()}</p>
               </div>
 
               {/* Actions */}
               <div className="flex items-center justify-between">
-                <select
+                <AdminSelect
                   value={pet.status}
                   onChange={(e) => handleStatusChange(pet._id, e.target.value)}
                   className="text-sm bg-slate-800 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:outline-none focus:border-blue-500"
@@ -335,7 +334,7 @@ const Pets = () => {
                   <option value="Approved">Approved</option>
                   <option value="Pending">Pending</option>
                   <option value="Rejected">Rejected</option>
-                </select>
+                </AdminSelect>
 
                 <div className="flex space-x-2">
                   <button
@@ -405,16 +404,28 @@ const Pets = () => {
 
       {/* Delete Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div
+          onMouseDown={() => {
+            setShowDeleteModal(false);
+            setPetToDelete(null);
+          }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 80,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+            background: "rgba(17, 14, 12, 0.55)",
+          }}
+        >
             <div
-              className="fixed inset-0 transition-opacity"
-              aria-hidden="true"
+              onMouseDown={(event) => event.stopPropagation()}
+              className="bg-slate-800 rounded-lg text-left shadow-xl border border-slate-700"
+              style={{ width: "min(640px, calc(100vw - 64px))" }}
             >
-              <div className="absolute inset-0 bg-gray-500 opacity-75"></div>
-            </div>
-            <div className="inline-block align-bottom bg-slate-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-700">
-              <div className="bg-slate-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+              <div className="bg-slate-800 px-8 pt-7 pb-5">
                 <div className="sm:flex sm:items-start">
                   <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-500/20 sm:mx-0 sm:h-10 sm:w-10">
                     <FiTrash2 className="h-6 w-6 text-red-400" />
@@ -425,8 +436,7 @@ const Pets = () => {
                     </h3>
                     <div className="mt-2">
                       <p className="text-md text-slate-400">
-                        Are you sure you want to delete {petToDelete?.make}{" "}
-                        {petToDelete?.model} ({petToDelete?.year})? This action
+                        Are you sure you want to delete {petTitle(petToDelete)}? This action
                         cannot be undone.
                       </p>
                     </div>
@@ -451,167 +461,155 @@ const Pets = () => {
                 </button>
               </div>
             </div>
-          </div>
         </div>
       )}
 
       {/* Enhanced Pet Details Modal */}
-      {showPetModal && selectedPet && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center">
+      {showPetModal && selectedPet && createPortal(
+        <div
+          className="dash-main"
+          onMouseDown={() => {
+            setShowPetModal(false);
+            setSelectedPet(null);
+          }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 80,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 32,
+            background: "rgba(17, 14, 12, 0.55)",
+          }}
+        >
             <div
-              className="fixed inset-0 transition-opacity"
-              aria-hidden="true"
+              onMouseDown={(event) => event.stopPropagation()}
+              className="bg-slate-800 rounded-lg text-left shadow-xl border border-slate-700"
+              style={{
+                width: "min(1280px, calc(100vw - 64px))",
+                flexShrink: 0,
+                maxHeight: "calc(100vh - 64px)",
+                overflow: "auto",
+              }}
             >
-              <div className="absolute inset-0 bg-gray-900 opacity-75"></div>
-            </div>
-            <div className="inline-block align-bottom bg-slate-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full border border-slate-700">
-              <div className="bg-slate-800 px-6 pt-6 pb-4">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl leading-6 font-bold text-slate-200">
-                    {selectedPet.make} {selectedPet.model} ({selectedPet.year})
-                  </h3>
-                  <div
-                    className={`px-3 py-1 rounded-full text-md font-medium border ${getStatusColor(
-                      selectedPet.status
-                    )}`}
-                  >
-                    {selectedPet.status}
-                  </div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "28px 36px", borderBottom: "1px solid var(--line)" }}>
+                <h3 className="text-xl font-bold text-slate-200" style={{ margin: 0 }}>
+                  {petTitle(selectedPet)}
+                </h3>
+                <div
+                  className={`px-3 py-1 rounded-full text-md font-medium border ${getStatusColor(
+                    selectedPet.status
+                  )}`}
+                >
+                  {selectedPet.status}
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "minmax(320px, 420px) minmax(0, 1fr)", gap: 40, padding: "32px 36px", alignItems: "start" }}>
+                <div>
+                  {petImage(selectedPet.images?.[0]) ? (
+                    <div style={{ display: "grid", gap: 12 }}>
+                      <img
+                        src={petImage(selectedPet.images[0])}
+                        alt={petTitle(selectedPet)}
+                        style={{ width: "100%", height: 300, objectFit: "cover", borderRadius: 12 }}
+                      />
+                      {selectedPet.images.length > 1 && (
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
+                          {selectedPet.images.slice(1, 5).map((image, index) => (
+                            <img
+                              key={index}
+                              src={petImage(image)}
+                              alt={petTitle(selectedPet)}
+                              style={{ width: "100%", height: 72, objectFit: "cover", borderRadius: 8 }}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="bg-slate-700" style={{ width: "100%", height: 300, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <MdPets className="h-16 w-16 text-slate-500" />
+                    </div>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Images */}
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "22px 36px" }}>
                   <div>
-                    {selectedPet.images && selectedPet.images.length > 0 ? (
-                      <div className="space-y-4">
-                        <img
-                          src={selectedPet.images[0]}
-                          alt={`${selectedPet.make} ${selectedPet.model}`}
-                          className="w-full h-64 object-cover rounded-lg"
-                        />
-                        {selectedPet.images.length > 1 && (
-                          <div className="grid grid-cols-4 gap-2">
-                            {selectedPet.images
-                              .slice(1, 5)
-                              .map((image, index) => (
-                                <img
-                                  key={index}
-                                  src={image}
-                                  alt={`${selectedPet.make} ${selectedPet.model}`}
-                                  className="h-16 w-full object-cover rounded"
-                                />
-                              ))}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="w-full h-64 bg-slate-700 rounded-lg flex items-center justify-center">
-                        <MdPets className="h-16 w-16 text-slate-500" />
-                      </div>
-                    )}
+                    <label className="block text-md font-medium text-slate-400">Name</label>
+                    <p className="text-lg font-bold text-green-400" style={{ margin: "6px 0 0" }}>
+                      {petTitle(selectedPet)}
+                    </p>
                   </div>
-
-                  {/* Details */}
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-md font-medium text-slate-400">
-                          Price
-                        </label>
-                        <p className="text-lg font-bold text-green-400">
-                          {formatPrice(selectedPet.financialInfo?.priceNetto)}
-                        </p>
-                      </div>
-                      <div>
-                        <label className="block text-md font-medium text-slate-400">
-                          Condition
-                        </label>
-                        <p className="text-slate-200">
-                          {selectedPet.petCondition?.overall || "N/A"}
-                        </p>
-                      </div>
-                      <div>
-                        <label className="block text-md font-medium text-slate-400">
-                          Mileage
-                        </label>
-                        <p className="text-slate-200">
-                          {selectedPet.mileage || "N/A"} km
-                        </p>
-                      </div>
-                      <div>
-                        <label className="block text-md font-medium text-slate-400">
-                          VIN
-                        </label>
-                        <p className="text-slate-200">
-                          {selectedPet.vin || "N/A"}
-                        </p>
-                      </div>
-                      <div>
-                        <label className="block text-md font-medium text-slate-400">
-                          Fuel Type
-                        </label>
-                        <p className="text-slate-200">
-                          {selectedPet.fuelType || "N/A"}
-                        </p>
-                      </div>
-                      <div>
-                        <label className="block text-md font-medium text-slate-400">
-                          Transmission
-                        </label>
-                        <p className="text-slate-200">
-                          {selectedPet.transmission || "N/A"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-md font-medium text-slate-400">
-                        Owner
-                      </label>
-                      <p className="text-slate-200">
-                        {selectedPet.createdBy?.firstName}{" "}
-                        {selectedPet.createdBy?.lastName}
-                      </p>
-                      <p className="text-slate-400 text-md">
-                        {selectedPet.createdBy?.email}
-                      </p>
-                    </div>
-
-                    <div>
-                      <label className="block text-md font-medium text-slate-400">
-                        Description
-                      </label>
-                      <p className="text-slate-200 text-md">
-                        {selectedPet.description || "No description available"}
-                      </p>
-                    </div>
-
-                    <div>
-                      <label className="block text-md font-medium text-slate-400">
-                        Added
-                      </label>
-                      <p className="text-slate-200">
-                        {new Date(selectedPet.createdAt).toLocaleDateString()}
-                      </p>
-                    </div>
+                  <div>
+                    <label className="block text-md font-medium text-slate-400">Species</label>
+                    <p className="text-slate-200" style={{ margin: "6px 0 0" }}>
+                      {selectedPet.species || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-md font-medium text-slate-400">Breed</label>
+                    <p className="text-slate-200" style={{ margin: "6px 0 0" }}>
+                      {selectedPet.breed || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-md font-medium text-slate-400">Age</label>
+                    <p className="text-slate-200" style={{ margin: "6px 0 0" }}>
+                      {petAge(selectedPet.ageMonths)}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-md font-medium text-slate-400">Sex</label>
+                    <p className="text-slate-200" style={{ margin: "6px 0 0" }}>
+                      {selectedPet.gender || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-md font-medium text-slate-400">City</label>
+                    <p className="text-slate-200" style={{ margin: "6px 0 0" }}>
+                      {selectedPet.location?.city || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-md font-medium text-slate-400">Owner</label>
+                    <p className="text-slate-200" style={{ margin: "6px 0 0" }}>
+                      {ownerName(selectedPet)}
+                    </p>
+                    <p className="text-slate-400 text-md" style={{ margin: "4px 0 0" }}>
+                      {selectedPet.createdBy?.email}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-md font-medium text-slate-400">Added</label>
+                    <p className="text-slate-200" style={{ margin: "6px 0 0" }}>
+                      {new Date(selectedPet.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <label className="block text-md font-medium text-slate-400">Description</label>
+                    <p className="text-slate-200 text-md" style={{ margin: "6px 0 0", lineHeight: 1.6 }}>
+                      {selectedPet.description || "No description available"}
+                    </p>
                   </div>
                 </div>
               </div>
-              <div className="bg-slate-700/50 px-6 py-4 sm:flex sm:flex-row-reverse">
+
+              <div style={{ display: "flex", justifyContent: "flex-end", padding: "18px 36px 24px" }}>
                 <button
                   onClick={() => {
                     setShowPetModal(false);
                     setSelectedPet(null);
                   }}
-                  className="w-full inline-flex justify-center rounded-md border border-slate-600 shadow-sm px-4 py-2 bg-slate-800 text-base font-medium text-slate-200 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:w-auto sm:text-md"
+                  className="inline-flex justify-center rounded-md border border-slate-600 px-5 py-2 bg-slate-800 text-base font-medium text-slate-200 hover:bg-slate-700"
                 >
                   Close
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import AdminSelect from "../components/shared/AdminSelect";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -253,7 +254,7 @@ const WeatherPage = () => {
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold">Weather Conditions</h1>
-          <select
+          <AdminSelect
             className="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2"
             value={selectedShip.id}
             onChange={(e) =>
@@ -267,7 +268,7 @@ const WeatherPage = () => {
                 {ship.name}
               </option>
             ))}
-          </select>
+          </AdminSelect>
         </div>
 
         {/* Current Weather Overview */}

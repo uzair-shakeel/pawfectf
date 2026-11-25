@@ -1,6 +1,7 @@
 // backend/controllers/petController.js
 const { Pet, User } = require("../models");
 const fs = require("fs");
+const path = require("path");
 let io;
 
 exports.setIo = (socketIo) => {
@@ -93,8 +94,21 @@ exports.addPet = async (req, res) => {
       images,
       categorizedImages,
       aiSections: parsedAiSections,
-      location: user.location,
-      status: "Pending",
+      location: {
+        type: "Point",
+        coordinates:
+          user.location?.coordinates?.length === 2
+            ? user.location.coordinates
+            : [21.01178, 52.22977],
+        city: req.body.city || user.city || "",
+        region: req.body.region || "",
+      },
+      status:
+        user.role === "admin" &&
+        ["Pending", "Approved", "Rejected"].includes(req.body.status)
+          ? req.body.status
+          : "Pending",
+      submitted: !(req.body.submitted === false || req.body.submitted === "false"),
       type: type || "adoption",
       isUrgent: isUrgentBool,
       ...(parsedFoodNeed && { foodNeed: parsedFoodNeed }),
@@ -257,6 +271,16 @@ exports.updatePet = async (req, res) => {
 
     for (let i = 0; i < images.length; i++) {
       const url = images[i];
+      if (typeof url === "string" && url.startsWith("/api/uploads/")) {
+        categorizedImages.push({
+          url,
+          category: "unknown",
+          detected_label: "Uploaded",
+          confidence: 0,
+          index: i,
+        });
+        continue;
+      }
       // Check if we already have categorization for this URL
       const existing = pet.categorizedImages?.find(img => img.url === url);
 
@@ -304,6 +328,44 @@ exports.updatePet = async (req, res) => {
     const updateData = {};
     if (title) updateData.title = title;
     if (description) updateData.description = description;
+    if (req.body.name) updateData.name = req.body.name;
+    if (req.body.species) updateData.species = req.body.species;
+    if (req.body.breed !== undefined) updateData.breed = req.body.breed;
+    if (req.body.gender) updateData.gender = req.body.gender;
+    if (
+      req.body.ageMonths !== undefined &&
+      req.body.ageMonths !== "" &&
+      req.body.ageMonths !== null
+    ) {
+      updateData.ageMonths = parseInt(req.body.ageMonths, 10);
+    }
+    if (
+      ["Available", "Pending", "Adopted"].includes(req.body.adoptionStatus)
+    ) {
+      updateData.adoptionStatus = req.body.adoptionStatus;
+    }
+    if (typeof req.body.submitted === "boolean") {
+      updateData.submitted = req.body.submitted;
+    }
+    if (
+      user.role === "admin" &&
+      ["Pending", "Approved", "Rejected"].includes(req.body.status)
+    ) {
+      updateData.status = req.body.status;
+    } else if (req.body.submitted === false) {
+      updateData.status = "Pending";
+    }
+    if (req.body.city || req.body.region) {
+      updateData.location = {
+        type: "Point",
+        coordinates:
+          pet.location?.coordinates?.length === 2
+            ? pet.location.coordinates
+            : [21.01178, 52.22977],
+        city: req.body.city || pet.location?.city || "",
+        region: req.body.region || pet.location?.region || "",
+      };
+    }
     if (images.length > 0) {
       updateData.images = images; // Keep for backward compatibility
       updateData.categorizedImages = categorizedImages; // New field with categories
@@ -387,7 +449,6 @@ exports.updatePet = async (req, res) => {
         coordinates: [parseFloat(coordinates[0]), parseFloat(coordinates[1])],
       };
     }
-    if (status && user.role === "admin") updateData.status = status;
     updateData.updatedAt = new Date();
 
     const updatedPet = await Pet.findByIdAndUpdate(
@@ -447,7 +508,7 @@ exports.getAllPets = async (req, res) => {
       .limit(100)
       .populate(
         "createdBy",
-        "firstName lastName"
+        "firstName lastName companyName sellerType accountType image city phoneNumbers description"
       );
     res.status(200).json(pets); // Returns an array of pets
   } catch (error) {
@@ -773,9 +834,10 @@ exports.getPetStats = async (req, res) => {
 
     // Pets by make
     const petsByMake = await Pet.aggregate([
+      { $match: { breed: { $nin: [null, ""] } } },
       {
         $group: {
-          _id: "$make",
+          _id: "$breed",
           count: { $sum: 1 },
         },
       },
@@ -905,12 +967,15 @@ exports.getAllPetsForAdmin = async (req, res) => {
     if (req.query.status) matchFilter.status = req.query.status;
     if (req.query.condition)
       matchFilter["petCondition.overall"] = req.query.condition;
+    if (req.query.species) matchFilter.species = req.query.species;
+    if (req.query.submitted !== "all") matchFilter.submitted = { $ne: false };
     if (req.query.search) {
       matchFilter.$or = [
         { title: { $regex: req.query.search, $options: "i" } },
-        { make: { $regex: req.query.search, $options: "i" } },
-        { model: { $regex: req.query.search, $options: "i" } },
-        { vin: { $regex: req.query.search, $options: "i" } },
+        { name: { $regex: req.query.search, $options: "i" } },
+        { breed: { $regex: req.query.search, $options: "i" } },
+        { species: { $regex: req.query.search, $options: "i" } },
+        { description: { $regex: req.query.search, $options: "i" } },
       ];
     }
 
@@ -918,9 +983,21 @@ exports.getAllPetsForAdmin = async (req, res) => {
     const pipeline = [
       { $match: matchFilter },
       {
+        $addFields: {
+          createdById: {
+            $convert: {
+              input: "$createdBy",
+              to: "objectId",
+              onError: null,
+              onNull: null,
+            },
+          },
+        },
+      },
+      {
         $lookup: {
           from: "users",
-          localField: "createdBy",
+          localField: "createdById",
           foreignField: "_id",
           as: "creator",
         },
@@ -937,7 +1014,6 @@ exports.getAllPetsForAdmin = async (req, res) => {
           "createdBy._id": 0,
           "createdBy.__v": 0,
           "createdBy.socialMedia": 0,
-          "createdBy.phoneNumbers": 0,
           "createdBy.location": 0,
           "createdBy.image": 0,
           "createdBy.description": 0,
@@ -1031,4 +1107,33 @@ exports.deletePetAdmin = async (req, res) => {
     console.error("Error deleting pet:", error);
     res.status(500).json({ message: "Server error", error: error.message });
   }
+};
+
+// Photos saved by the website live on disk as /api/uploads/:id.
+// The admin app is a different origin, so it loads them through this route.
+exports.streamSiteUpload = (req, res) => {
+  const id = String(req.params.id || "");
+  if (!/^[a-f0-9-]{36}$/.test(id)) {
+    return res.status(400).json({ message: "Invalid image id" });
+  }
+  const root = path.resolve(
+    process.env.RAFRAF_DATA_DIR || path.join(__dirname, "../../client2/data"),
+    "uploads",
+  );
+  const file = path.resolve(root, id);
+  if (!file.startsWith(root + path.sep)) {
+    return res.status(400).json({ message: "Invalid image id" });
+  }
+  if (!fs.existsSync(file)) return res.status(404).json({ message: "Image not found" });
+  const bytes = fs.readFileSync(file);
+  let mime = "application/octet-stream";
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) mime = "image/jpeg";
+  else if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)
+    mime = "image/png";
+  else if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46)
+    mime = "image/webp";
+  res.setHeader("Content-Type", mime);
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.send(bytes);
 };

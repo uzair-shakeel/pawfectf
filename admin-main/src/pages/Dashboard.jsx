@@ -110,6 +110,12 @@ const Dashboard = () => {
     return monthlyData;
   };
 
+  const theme = getComputedStyle(document.documentElement);
+  const muted = theme.getPropertyValue('--muted').trim() || '#706257';
+  const lineColor = theme.getPropertyValue('--line').trim() || '#d9cec0';
+  const accent = theme.getPropertyValue('--accent').trim() || '#71513d';
+  const ringColors = [accent, '#3f795c', '#c4a36a', '#8a642f'];
+
   // Chart data configurations
   const growthChartData = {
     labels: monthLabels,
@@ -117,26 +123,29 @@ const Dashboard = () => {
       {
         label: 'New Users',
         data: formatMonthlyData(users.newUsersPerMonth || []),
-        borderColor: 'rgb(59, 130, 246)',
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-        tension: 0.4,
-        fill: true,
+        borderColor: accent,
+        backgroundColor: 'transparent',
+        tension: 0.35,
+        fill: false,
+        borderWidth: 2,
       },
       {
         label: 'New Pets',
         data: formatMonthlyData(pets.newPetsPerMonth || []),
-        borderColor: 'rgb(16, 185, 129)',
-        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-        tension: 0.4,
-        fill: true,
+        borderColor: '#3f795c',
+        backgroundColor: 'transparent',
+        tension: 0.35,
+        fill: false,
+        borderWidth: 2,
       },
       {
         label: 'New Requests',
         data: formatMonthlyData(adoptionRequests.newRequestsPerMonth || []),
-        borderColor: 'rgb(245, 158, 11)',
-        backgroundColor: 'rgba(245, 158, 11, 0.1)',
-        tension: 0.4,
-        fill: true,
+        borderColor: '#c4a36a',
+        backgroundColor: 'transparent',
+        tension: 0.35,
+        fill: false,
+        borderWidth: 2,
       },
     ],
   };
@@ -146,19 +155,10 @@ const Dashboard = () => {
     datasets: [
       {
         data: (pets.petsByStatus || []).map(item => item.count || 0),
-        backgroundColor: [
-          'rgba(34, 197, 94, 0.8)',
-          'rgba(59, 130, 246, 0.8)',
-          'rgba(239, 68, 68, 0.8)',
-          'rgba(245, 158, 11, 0.8)',
-        ],
-        borderColor: [
-          'rgb(34, 197, 94)',
-          'rgb(59, 130, 246)',
-          'rgb(239, 68, 68)',
-          'rgb(245, 158, 11)',
-        ],
-        borderWidth: 1,
+        backgroundColor: ringColors,
+        borderWidth: 0,
+        spacing: 2,
+        hoverOffset: 4,
       },
     ],
   };
@@ -168,19 +168,10 @@ const Dashboard = () => {
     datasets: [
       {
         data: (adoptionRequests.requestsByStatus || []).map(item => item.count || 0),
-        backgroundColor: [
-          'rgba(16, 185, 129, 0.8)', // Active - Green
-          'rgba(59, 130, 246, 0.8)', // Fulfilled - Blue
-          'rgba(239, 68, 68, 0.8)', // Expired - Red
-          'rgba(107, 114, 128, 0.8)', // Cancelled - Gray
-        ],
-        borderColor: [
-          'rgb(16, 185, 129)',
-          'rgb(59, 130, 246)',
-          'rgb(239, 68, 68)',
-          'rgb(107, 114, 128)',
-        ],
-        borderWidth: 1,
+        backgroundColor: ringColors,
+        borderWidth: 0,
+        spacing: 2,
+        hoverOffset: 4,
       },
     ],
   };
@@ -188,80 +179,78 @@ const Dashboard = () => {
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: {
+        position: 'bottom',
         labels: {
-          color: 'rgb(148, 163, 184)',
+          color: muted,
+          boxWidth: 10,
+          boxHeight: 10,
+          usePointStyle: true,
+          pointStyle: 'circle',
+          padding: 18,
+          font: { size: 16, family: 'Inter, Arial, sans-serif' },
         },
+      },
+      tooltip: {
+        titleFont: { size: 16, family: 'Inter, Arial, sans-serif' },
+        bodyFont: { size: 15, family: 'Inter, Arial, sans-serif' },
+        padding: 12,
       },
     },
     scales: {
       x: {
-        ticks: {
-          color: 'rgb(148, 163, 184)',
-        },
-        grid: {
-          color: 'rgba(148, 163, 184, 0.1)',
-        },
+        ticks: { color: muted, font: { size: 15, family: 'Inter, Arial, sans-serif' }, maxRotation: 0 },
+        grid: { display: false },
+        border: { display: false },
       },
       y: {
-        ticks: {
-          color: 'rgb(148, 163, 184)',
-        },
-        grid: {
-          color: 'rgba(148, 163, 184, 0.1)',
-        },
+        beginAtZero: true,
+        ticks: { color: muted, font: { size: 15, family: 'Inter, Arial, sans-serif' }, precision: 0 },
+        grid: { color: lineColor, drawTicks: false },
+        border: { display: false },
       },
+    },
+    elements: {
+      line: { borderWidth: 2, tension: 0.35 },
+      point: { radius: 0, hoverRadius: 4, hitRadius: 12 },
     },
   };
 
   const doughnutOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    cutout: '72%',
     plugins: {
       legend: {
         position: 'bottom',
         labels: {
-          color: 'rgb(148, 163, 184)',
-          padding: 20,
+          color: muted,
+          boxWidth: 10,
+          boxHeight: 10,
+          usePointStyle: true,
+          pointStyle: 'circle',
+          padding: 16,
+          font: { size: 16, family: 'Inter, Arial, sans-serif' },
         },
+      },
+      tooltip: {
+        titleFont: { size: 16, family: 'Inter, Arial, sans-serif' },
+        bodyFont: { size: 15, family: 'Inter, Arial, sans-serif' },
+        padding: 12,
       },
     },
   };
 
-  const StatCard = ({
-    title,
-    value,
-    icon: Icon,
-    color = 'blue',
-    trend = null,
-  }) => (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="bg-slate-900/50 backdrop-blur-xl border border-slate-700/50 rounded-xl p-6"
-    >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-slate-400 text-md font-medium">{title}</p>
-          <p className="text-2xl font-bold text-slate-200 mt-1">{value}</p>
-          {trend && (
-            <p
-              className={`text-md mt-1 ${trend > 0 ? 'text-green-400' : 'text-red-400'
-                }`}
-            >
-              {trend > 0 ? '+' : ''}
-              {trend}% from last month
-            </p>
-          )}
-        </div>
-        <div
-          className={`w-12 h-12 bg-${color}-500/20 rounded-lg flex items-center justify-center`}
-        >
-          <Icon className={`w-6 h-6 text-${color}-400`} />
-        </div>
+  const StatCard = ({ title, value, icon: Icon }) => (
+    <article className="stat-card">
+      <div className="stat-top">
+        <span>{title}</span>
+        <Icon strokeWidth={1.7} />
       </div>
-    </motion.div>
+      <div className="stat-value">{value}</div>
+    </article>
   );
 
   const formatPrice = (price) => {
@@ -275,125 +264,98 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div>
+      <div className="page-heading">
         <div>
-          <h1 className="text-3xl font-bold text-slate-200">Dashboard</h1>
-          <p className="text-slate-400 mt-1">Welcome to Rafraf Admin Panel</p>
+          <h1>Dashboard</h1>
+          <p>Welcome to Rafraf Admin Panel</p>
         </div>
-        <button
-          onClick={fetchDashboardData}
-          className="flex items-center space-x-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
-        >
+        <button className="btn btn-primary" type="button" onClick={fetchDashboardData}>
           <FiActivity size={16} />
           <span>Refresh</span>
         </button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="stats-grid">
         <StatCard
           title="Total Users"
           value={users.totalUsers?.toLocaleString() || '0'}
           icon={FiUsers}
-          color="blue"
         />
         <StatCard
           title="Total Pets"
           value={pets.totalPets?.toLocaleString() || '0'}
           icon={MdPets}
-          color="green"
         />
-        {/* <StatCard
-          title="Adoption Requests"
-          value={adoptionRequests.totalRequests?.toLocaleString() || '0'}
-          icon={FiShoppingCart}
-          color="yellow"
-        /> */}
         <StatCard
           title="Avg Budget"
           value={formatPrice(adoptionRequests.budgetStats?.avgBudgetMax)}
           icon={FiDollarSign}
-          color="purple"
         />
       </div>
 
-      {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Growth Chart */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-slate-900/50 backdrop-blur-xl border border-slate-700/50 rounded-xl p-6"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-slate-200">
-              Growth Overview
-            </h3>
-            <FiTrendingUp className="text-slate-400" />
+      <div className="chart-grid">
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Growth Overview</h2>
+            <FiTrendingUp color={muted} />
           </div>
-          <div className="h-80">
+          <div className="panel-body chart-line">
             <Line data={growthChartData} options={chartOptions} />
           </div>
-        </motion.div>
-
-        {/* Pet Status */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-slate-900/50 backdrop-blur-xl border border-slate-700/50 rounded-xl p-6"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-slate-200">Pet Status</h3>
-            <MdPets className="text-slate-400" />
+        </section>
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Pet Status</h2>
+            <MdPets color={muted} />
           </div>
-          <div className="h-80">
-            <Doughnut data={petStatusData} options={doughnutOptions} />
-          </div>
-        </motion.div>
+          {(pets.petsByStatus || []).length > 0 ? (
+            <div className="panel-body chart-ring">
+              <Doughnut data={petStatusData} options={doughnutOptions} />
+            </div>
+          ) : (
+            <div className="panel-body">
+              <div className="listing-row"><strong>No status data yet</strong></div>
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Request Status */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-slate-900/50 backdrop-blur-xl border border-slate-700/50 rounded-xl p-6"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-slate-200">
-              Request Status
-            </h3>
-            <FiTarget className="text-slate-400" />
+      <div className="chart-grid">
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Request Status</h2>
+            <FiTarget color={muted} />
           </div>
-          <div className="h-80">
-            <Doughnut data={requestStatusData} options={doughnutOptions} />
+          {(adoptionRequests.requestsByStatus || []).length > 0 ? (
+            <div className="panel-body chart-ring">
+              <Doughnut data={requestStatusData} options={doughnutOptions} />
+            </div>
+          ) : (
+            <div className="panel-body">
+              <div className="listing-row"><strong>No request data yet</strong></div>
+            </div>
+          )}
+        </section>
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Popular Pets</h2>
+            <MdPets color={muted} />
           </div>
-        </motion.div>
-
-        {/* Popular Pet Species/Make */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-slate-900/50 backdrop-blur-xl border border-slate-700/50 rounded-xl p-6"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-slate-200">
-              Popular Pets
-            </h3>
-            <MdPets className="text-slate-400" />
-          </div>
-          <div className="space-y-3">
+          <div className="panel-body">
             {(pets.petsByMake || []).slice(0, 5).map((make, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-slate-800/30 rounded-lg">
-                <span className="text-slate-300 font-medium">{make._id || 'Unknown'}</span>
-                <span className="text-slate-400">{make.count || 0} pets</span>
+              <div className="listing-row" key={index}>
+                <strong>{make._id || 'Unknown'}</strong>
+                <span>{make.count || 0} pets</span>
               </div>
             ))}
+            {(pets.petsByMake || []).length === 0 && (
+              <div className="listing-row">
+                <strong>No pet data yet</strong>
+              </div>
+            )}
           </div>
-        </motion.div>
+        </section>
       </div>
 
       {/* Food Donations Widget */}

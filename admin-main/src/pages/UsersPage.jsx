@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import AdminSelect from "../components/shared/AdminSelect";
 import { Users, Plus, Edit2, Trash2, ChevronDown } from "lucide-react";
 import axios from "axios";
 
@@ -193,7 +194,7 @@ const UsersPage = () => {
                     System Role
                   </label>
                   <div className="relative">
-                    <select
+                    <AdminSelect
                       value={formData.role}
                       onChange={(e) =>
                         setFormData({ ...formData, role: e.target.value })
@@ -206,7 +207,7 @@ const UsersPage = () => {
                           {role}
                         </option>
                       ))}
-                    </select>
+                    </AdminSelect>
                     <ChevronDown
                       className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white pointer-events-none"
                       size={16}
@@ -218,7 +219,7 @@ const UsersPage = () => {
                     Ship Role
                   </label>
                   <div className="relative">
-                    <select
+                    <AdminSelect
                       value={formData.shipRole}
                       onChange={(e) =>
                         setFormData({ ...formData, shipRole: e.target.value })
@@ -232,7 +233,7 @@ const UsersPage = () => {
                           {role}
                         </option>
                       ))}
-                    </select>
+                    </AdminSelect>
                     <ChevronDown
                       className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white pointer-events-none"
                       size={16}
@@ -244,7 +245,7 @@ const UsersPage = () => {
                     Assigned Ship
                   </label>
                   <div className="relative">
-                    <select
+                    <AdminSelect
                       value={formData.assignedShip}
                       onChange={(e) =>
                         setFormData({
@@ -259,7 +260,7 @@ const UsersPage = () => {
                       <option value="Vlad Container">Vlad Container</option>
                       <option value="Paulo Tanker">Paulo Tanker</option>
                       <option value="Evy Yacht">Evy Yacht</option>
-                    </select>
+                    </AdminSelect>
                     <ChevronDown
                       className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white pointer-events-none"
                       size={16}
@@ -271,7 +272,7 @@ const UsersPage = () => {
                     Status
                   </label>
                   <div className="relative">
-                    <select
+                    <AdminSelect
                       value={formData.status}
                       onChange={(e) =>
                         setFormData({ ...formData, status: e.target.value })
@@ -281,7 +282,7 @@ const UsersPage = () => {
                     >
                       <option value="active">Active</option>
                       <option value="inactive">Inactive</option>
-                    </select>
+                    </AdminSelect>
                     <ChevronDown
                       className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white pointer-events-none"
                       size={16}

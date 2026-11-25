@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import AdminSelect from "../components/shared/AdminSelect";
 import { motion } from "framer-motion";
 import {
   FiSearch,
@@ -234,7 +235,7 @@ const SellerOffers = () => {
             />
           </div>
 
-          <select
+          <AdminSelect
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-blue-500"
@@ -244,7 +245,7 @@ const SellerOffers = () => {
             <option value="accepted">Accepted</option>
             <option value="rejected">Rejected</option>
             <option value="withdrawn">Withdrawn</option>
-          </select>
+          </AdminSelect>
 
           <button
             onClick={resetFilters}
@@ -337,7 +338,7 @@ const SellerOffers = () => {
 
             {/* Actions */}
             <div className="flex items-center justify-between">
-              <select
+              <AdminSelect
                 value={offer.status}
                 onChange={(e) => handleStatusChange(offer._id, e.target.value)}
                 className="text-sm bg-slate-800 border border-slate-600 rounded px-2 py-1 text-slate-200 focus:outline-none focus:border-blue-500"
@@ -346,7 +347,7 @@ const SellerOffers = () => {
                 <option value="accepted">Accepted</option>
                 <option value="rejected">Rejected</option>
                 <option value="withdrawn">Withdrawn</option>
-              </select>
+              </AdminSelect>
 
               <div className="flex space-x-2">
                 <button

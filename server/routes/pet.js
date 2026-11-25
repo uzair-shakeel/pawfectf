@@ -19,6 +19,7 @@ router.use((req, res, next) => {
 router.get("/search", petController.searchPets);
 router.get("/recommended/:petId", petController.getRecommendedPets);
 router.get("/", petController.getAllPets);
+router.get("/media/:id", petController.streamSiteUpload);
 router.get("/:petId", optionalAuth, petController.getPetById);
 
 // @Admin Routes - NO AUTH REQUIRED FOR ADMIN PANEL

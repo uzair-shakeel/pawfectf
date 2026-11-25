@@ -1,4 +1,4 @@
-const { Chat, Message, User, Pet } = require("../models");
+const { Chat, Message, User, Pet, LostFound } = require("../models");
 
 // Create a new chat
 exports.createChat = async (req, res) => {
@@ -19,6 +19,33 @@ exports.createChat = async (req, res) => {
     }
     if (user.blocked && user.role !== "admin") {
       return res.status(403).json({ message: "Account is blocked" });
+    }
+
+    const { lostFoundId } = req.body;
+    if (lostFoundId) {
+      const entry = await LostFound.findById(lostFoundId);
+      if (!entry) {
+        return res.status(404).json({ message: "Report not found" });
+      }
+      if (String(entry.reporterId) !== String(ownerId)) {
+        return res.status(400).json({ message: "Invalid owner for this report." });
+      }
+      let reportChat = await Chat.findOne({
+        lostFoundId,
+        participants: { $all: [buyerId, ownerId] },
+      });
+      if (!reportChat) {
+        const unreadCounts = new Map();
+        unreadCounts.set(buyerId, 0);
+        unreadCounts.set(ownerId, 0);
+        reportChat = new Chat({
+          participants: [buyerId, ownerId],
+          lostFoundId,
+          unreadCounts,
+        });
+        await reportChat.save();
+      }
+      return res.status(201).json(reportChat);
     }
 
     const pet = await Pet.findById(petId);
@@ -85,7 +112,8 @@ exports.getUserChats = async (req, res) => {
 
     // Find all chats where the user is a participant
     const chats = await Chat.find({ participants: userId })
-      .populate("petId", "title images")
+      .populate("petId", "title name images breed location createdBy status")
+      .populate("lostFoundId", "title images breed location reporterId status type")
       .sort({ "lastMessage.timestamp": -1 });
 
     // Get all participant IDs from all chats
@@ -215,7 +243,7 @@ exports.sendMessage = async (req, res) => {
       chatId,
       sender: senderId,
       content: content || "",
-      attachments: [],
+      attachments: req.body.image ? [{ url: req.body.image }] : [],
     });
     await message.save();
 

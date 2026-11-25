@@ -3,6 +3,34 @@ import { Eye, Check, X, Clock, AlertTriangle, MapPin, User, Phone, Mail } from '
 import { toast } from 'react-hot-toast';
 import { petApi } from '../services/api';
 
+const siteApi = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api").replace(/\/$/, "");
+
+const petImage = (src) => {
+  if (!src || typeof src !== "string") return "";
+  const upload = src.match(/\/api\/uploads\/([a-f0-9-]{36})/);
+  if (upload) return `${siteApi}/pets/media/${upload[1]}`;
+  if (/^https?:\/\//i.test(src)) return src;
+  return "";
+};
+
+const petAge = (months) => {
+  const value = Number(months);
+  if (!Number.isFinite(value) || value < 0) return "—";
+  if (value < 12) return `${value} mo`;
+  const years = Math.floor(value / 12);
+  const rest = value % 12;
+  return rest ? `${years} yr ${rest} mo` : `${years} yr`;
+};
+
+const ownerOf = (pet) => {
+  const person = [pet?.createdBy?.firstName, pet?.createdBy?.lastName].filter(Boolean).join(" ");
+  return {
+    name: person || pet?.createdBy?.companyName || "—",
+    email: pet?.createdBy?.email || "—",
+    phone: pet?.createdBy?.phoneNumbers?.[0] || pet?.createdBy?.phoneNumber || "—",
+  };
+};
+
 const FoodPetApprovals = () => {
   const [pets, setPets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,52 +48,38 @@ const FoodPetApprovals = () => {
       setLoading(true);
       const response = await petApi.getAllPets({
         status: 'Pending',
-        type: 'food_donation',
         limit: 100
       });
 
       const petsData = response.data?.pets || response.data || [];
 
-      // Map backend data to frontend format
-      const formattedPets = petsData.map(pet => ({
-        id: pet._id,
-        name: pet.title || pet.name,
-        species: pet.species || 'Unknown',
-        breed: pet.breed || 'Mixed',
-        age: pet.ageMonths ? `${Math.floor(pet.ageMonths / 12)} years` : 'Unknown',
-        gender: pet.gender || 'Unknown',
-        size: pet.size || 'Medium',
-        description: pet.description || 'No description provided',
-        images: pet.images || ['/placeholder.jpg'],
-        status: 'pending_approval',
-        urgency: pet.isUrgent ? 'high' : (pet.foodNeed?.urgency || 'medium'),
-        foodNeed: pet.foodNeed || {
-          reason: 'Food assistance needed',
-          specialDiet: pet.specialNeeds || 'Standard diet',
-          estimatedCost: 500,
-          duration: '1_month'
-        },
-        shelter: pet.shelter || {
-          name: 'Animal Shelter',
-          address: pet.location?.address || 'Unknown location',
-          contactPhone: '+48 123 456 789',
-          contactEmail: 'contact@shelter.org',
-          licenseNumber: 'N/A'
-        },
-        location: {
-          city: pet.location?.city || 'Unknown',
-          address: pet.location?.address || 'Unknown',
-          coordinates: pet.location?.coordinates || [21.01178, 52.22977]
-        },
-        submittedBy: {
-          id: pet.createdBy || 'unknown',
-          name: pet.createdByName || 'User',
-          email: pet.createdByEmail || 'N/A',
-          phone: '+48 000 000 000'
-        },
-        createdAt: pet.createdAt || new Date(),
-        submissionNotes: pet.submissionNotes || 'No additional notes'
-      }));
+      const formattedPets = petsData
+        .filter((pet) => pet.type !== "food_donation")
+        .map((pet) => {
+          const owner = ownerOf(pet);
+          const images = (Array.isArray(pet.images) ? pet.images : [])
+            .map(petImage)
+            .filter(Boolean);
+          return {
+            id: pet._id,
+            name: pet.name || pet.title || "Pet",
+            species: pet.species || "—",
+            breed: pet.breed || "—",
+            age: petAge(pet.ageMonths),
+            gender: pet.gender || "—",
+            size: pet.size || "",
+            description: pet.description || "No description provided",
+            images,
+            city: pet.location?.city || pet.location?.region || "—",
+            urgency: pet.isUrgent || pet.foodNeed?.urgency === "critical" || pet.foodNeed?.urgency === "high"
+              ? (pet.isUrgent ? "high" : pet.foodNeed.urgency)
+              : "",
+            foodNeed: pet.foodNeed?.reason || pet.foodNeed?.estimatedCost ? pet.foodNeed : null,
+            shelter: pet.shelter?.name ? pet.shelter : null,
+            submittedBy: owner,
+            createdAt: pet.createdAt || new Date(),
+          };
+        });
 
       setPets(formattedPets);
       setLoading(false);
@@ -157,47 +171,41 @@ const FoodPetApprovals = () => {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto min-h-screen" style={{ background: 'transparent' }}>
+    <div className="w-full">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white dark:text-white mb-2">Food Pet Approvals</h1>
-        <p className="text-gray-400 dark:text-gray-400">Review and approve pets for food donation listings</p>
+        <p className="text-gray-400 dark:text-gray-400">Review pending pets. Approve a listing to show it on the website.</p>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-yellow-900/30 rounded-lg flex items-center justify-center">
-              <Clock className="h-6 w-6 text-yellow-400" />
-            </div>
+          <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-2xl font-bold text-white">{pets.length}</p>
               <p className="text-md text-gray-400">Pending Approval</p>
             </div>
+            <Clock className="approval-stat-icon text-yellow-400" />
           </div>
         </div>
 
         <div className="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-red-900/30 rounded-lg flex items-center justify-center">
-              <AlertTriangle className="h-6 w-6 text-red-400" />
-            </div>
+          <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-2xl font-bold text-white">{pets.filter(p => p.urgency === 'critical' || p.urgency === 'high').length}</p>
               <p className="text-md text-gray-400">Urgent Cases</p>
             </div>
+            <AlertTriangle className="approval-stat-icon text-red-400" />
           </div>
         </div>
 
         <div className="bg-gray-800 rounded-lg shadow p-6 border border-gray-700">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-blue-900/30 rounded-lg flex items-center justify-center">
-              <Eye className="h-6 w-6 text-blue-400" />
-            </div>
+          <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-2xl font-bold text-white">24h</p>
               <p className="text-md text-gray-400">Avg Review Time</p>
             </div>
+            <Eye className="approval-stat-icon text-blue-400" />
           </div>
         </div>
       </div>
@@ -213,66 +221,46 @@ const FoodPetApprovals = () => {
         ) : (
           <div className="divide-y divide-gray-200 dark:divide-gray-700">
             {pets.map((pet) => (
-              <div key={pet.id} className="p-6 hover:bg-gray-700/50 transition-colors">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-4 flex-1">
-                    <img
-                      src={pet.images[0] || '/placeholder.jpg'}
-                      alt={pet.name}
-                      className="w-20 h-20 rounded-lg object-cover"
-                    />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-semibold text-white">{pet.name}</h3>
-                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${getUrgencyColor(pet.urgency)}`}>
-                          {pet.urgency} priority
-                        </span>
-                      </div>
-
-                      <p className="text-md text-gray-400 mb-2">
-                        {pet.breed} • {pet.species} • {pet.age} • {pet.gender}
-                      </p>
-
-                      <div className="flex items-center gap-4 text-md text-gray-500 dark:text-gray-400 mb-3">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="h-4 w-4" />
-                          {pet.shelter.name}, {pet.location.city}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <User className="h-4 w-4" />
-                          {pet.submittedBy.name}
-                        </span>
-                        <span>Submitted {formatDate(pet.createdAt)}</span>
-                      </div>
-
-                      <p className="text-md text-gray-300 line-clamp-2 mb-2">{pet.description}</p>
-
-                      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-                        <p className="text-md text-blue-800 dark:text-blue-200">
-                          <span className="font-medium">Food Need:</span> {pet.foodNeed.reason}
-                        </p>
-                        <p className="text-md text-blue-700 dark:text-blue-300 mt-1">
-                          Estimated cost: ₹{pet.foodNeed.estimatedCost} •
-                          {pet.foodNeed.specialDiet && ` Special diet: ${pet.foodNeed.specialDiet}`}
-                        </p>
-                      </div>
-                    </div>
+              <div key={pet.id} className="approval-pet">
+                {pet.images[0] ? (
+                  <img src={pet.images[0]} alt={pet.name} />
+                ) : (
+                  <div className="approval-pet-photo" />
+                )}
+                <div className="approval-pet-copy">
+                  <div className="approval-pet-name">
+                    {pet.name}
+                    {pet.urgency ? (
+                      <span className={`approval-pet-badge ${getUrgencyColor(pet.urgency)}`}>
+                        {pet.urgency}
+                      </span>
+                    ) : null}
                   </div>
-
-                  <div className="flex gap-3 ml-4">
+                  <p className="approval-pet-facts">
+                    {[pet.breed, pet.species, pet.age, pet.gender].filter((part) => part && part !== "—").join(" · ")}
+                  </p>
+                  <p className="approval-pet-meta">
+                    <MapPin />
+                    {pet.city}
+                    <User />
+                    {pet.submittedBy.name}
+                    <span>Submitted {formatDate(pet.createdAt)}</span>
+                  </p>
+                  <p className="approval-pet-desc">{pet.description}</p>
+                  <div className="approval-pet-actions">
                     <button
                       onClick={() => openPetModal(pet)}
-                      className="px-4 py-2 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-2"
+                      className="approval-review"
                     >
-                      <Eye className="h-4 w-4" />
+                      <Eye />
                       Review
                     </button>
                     <button
                       onClick={() => handleApprove(pet.id)}
                       disabled={actionLoading}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                      className="approval-approve"
                     >
-                      <Check className="h-4 w-4" />
+                      <Check />
                       Approve
                     </button>
                   </div>
@@ -285,8 +273,11 @@ const FoodPetApprovals = () => {
 
       {/* Pet Details Modal */}
       {showModal && selectedPet && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-800 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style={{ padding: 32 }}>
+          <div
+            className="bg-gray-800 rounded-lg overflow-y-auto"
+            style={{ width: "min(1280px, calc(100vw - 64px))", maxHeight: "calc(100vh - 48px)" }}
+          >
             <div className="p-6 border-b border-gray-700">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-semibold text-white">Review Pet Application</h3>
@@ -299,15 +290,21 @@ const FoodPetApprovals = () => {
               </div>
             </div>
 
-            <div className="p-6 grid md:grid-cols-2 gap-6">
+            <div className="p-6">
+            <div className="grid md:grid-cols-2 gap-6">
               {/* Pet Information */}
               <div className="space-y-6">
                 <div>
-                  <img
-                    src={selectedPet.images[0] || '/placeholder.jpg'}
-                    alt={selectedPet.name}
-                    className="w-full h-64 object-cover rounded-lg"
-                  />
+                  {selectedPet.images[0] ? (
+                    <img
+                      src={selectedPet.images[0]}
+                      alt={selectedPet.name}
+                      className="w-full object-cover rounded-lg"
+                      style={{ height: 420 }}
+                    />
+                  ) : (
+                    <div className="w-full rounded-lg bg-gray-700" style={{ height: 420 }} />
+                  )}
                 </div>
 
                 <div>
@@ -318,51 +315,53 @@ const FoodPetApprovals = () => {
                     <div><span className="font-medium">Breed:</span> {selectedPet.breed}</div>
                     <div><span className="font-medium">Age:</span> {selectedPet.age}</div>
                     <div><span className="font-medium">Gender:</span> {selectedPet.gender}</div>
-                    <div><span className="font-medium">Size:</span> {selectedPet.size}</div>
+                    <div><span className="font-medium">City:</span> {selectedPet.city}</div>
                   </div>
-                </div>
-
-                <div>
-                  <h5 className="font-medium text-white mb-2">Description</h5>
-                  <p className="text-md text-gray-300">{selectedPet.description}</p>
                 </div>
               </div>
 
               {/* Application Details */}
               <div className="space-y-6">
+                {selectedPet.foodNeed ? (
                 <div>
                   <h4 className="font-semibold text-white mb-3">Food Need Information</h4>
                   <div className="bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-2">
-                    <div className="dark:text-gray-200"><span className="font-medium">Reason:</span> {selectedPet.foodNeed.reason}</div>
-                    <div className="dark:text-gray-200"><span className="font-medium">Estimated Cost:</span> ₹{selectedPet.foodNeed.estimatedCost}</div>
-                    <div className="dark:text-gray-200"><span className="font-medium">Priority:</span>
-                      <span className={`ml-2 px-2 py-1 rounded-full text-sm ${getUrgencyColor(selectedPet.urgency)}`}>
-                        {selectedPet.urgency}
-                      </span>
-                    </div>
-                    {selectedPet.foodNeed.specialDiet && (
-                      <div className="dark:text-gray-200"><span className="font-medium">Special Diet:</span> {selectedPet.foodNeed.specialDiet}</div>
-                    )}
+                    <div className="dark:text-gray-200"><span className="font-medium">Reason:</span> {selectedPet.foodNeed.reason || "—"}</div>
+                    {selectedPet.foodNeed.estimatedCost ? (
+                      <div className="dark:text-gray-200"><span className="font-medium">Estimated Cost:</span> ₹{selectedPet.foodNeed.estimatedCost}</div>
+                    ) : null}
+                    {selectedPet.urgency ? (
+                      <div className="dark:text-gray-200"><span className="font-medium">Priority:</span>
+                        <span className={`ml-2 px-2 py-1 rounded-full text-sm ${getUrgencyColor(selectedPet.urgency)}`}>
+                          {selectedPet.urgency}
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
+                ) : null}
 
-
+                {selectedPet.shelter ? (
                 <div>
                   <h4 className="font-semibold text-white mb-3">Shelter Information</h4>
                   <div className="space-y-2 text-md text-gray-300">
                     <div><span className="font-medium">Name:</span> {selectedPet.shelter.name}</div>
-                    <div><span className="font-medium">Address:</span> {selectedPet.shelter.address}</div>
-                    <div><span className="font-medium">License:</span> {selectedPet.shelter.licenseNumber}</div>
-                    <div className="flex items-center gap-1">
-                      <Phone className="h-4 w-4" />
-                      {selectedPet.shelter.contactPhone}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Mail className="h-4 w-4" />
-                      {selectedPet.shelter.contactEmail}
-                    </div>
+                    {selectedPet.shelter.address ? <div><span className="font-medium">Address:</span> {selectedPet.shelter.address}</div> : null}
+                    {selectedPet.shelter.contactPhone ? (
+                      <div className="flex items-center gap-1">
+                        <Phone className="h-4 w-4" />
+                        {selectedPet.shelter.contactPhone}
+                      </div>
+                    ) : null}
+                    {selectedPet.shelter.contactEmail ? (
+                      <div className="flex items-center gap-1">
+                        <Mail className="h-4 w-4" />
+                        {selectedPet.shelter.contactEmail}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
+                ) : null}
 
                 <div>
                   <h4 className="font-semibold text-white mb-3">Submitted By</h4>
@@ -374,12 +373,11 @@ const FoodPetApprovals = () => {
                   </div>
                 </div>
 
-                {selectedPet.submissionNotes && (
-                  <div>
-                    <h5 className="font-medium text-white mb-2">Submission Notes</h5>
-                    <p className="text-md text-gray-300 bg-gray-700 p-3 rounded-lg">{selectedPet.submissionNotes}</p>
-                  </div>
-                )}
+              </div>
+            </div>
+              <div style={{ marginTop: 28 }}>
+                <h5 className="font-medium text-white mb-2">Description</h5>
+                <p className="text-md text-gray-300" style={{ width: "100%", lineHeight: 1.6 }}>{selectedPet.description}</p>
               </div>
             </div>
 
