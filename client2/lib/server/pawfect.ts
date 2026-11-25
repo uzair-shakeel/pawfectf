@@ -734,7 +734,6 @@ export async function api(request: Request) {
     }
 
     if (path === "/uploads" && method === "POST") {
-      await ensureUploads();
       const form = await request.formData();
       const file = form.get("file");
       const conversationId = String(form.get("conversationId") || "");
@@ -753,13 +752,23 @@ export async function api(request: Request) {
       if (conversationId) {
         await call("/chat/" + encodeURIComponent(conversationId) + "/messages", { token });
       }
-      const id = crypto.randomUUID();
-      await bucket().put(id, bytes);
-      await db()
-        .prepare("INSERT INTO pawfect_uploads (id,owner_id,mime,conversation_id) VALUES (?,?,?,?)")
-        .bind(id, me.id, mime, conversationId || null)
-        .run();
-      return json({ url: "/api/uploads/" + id }, 201);
+      const outbound = new FormData();
+      outbound.set("file", new File([bytes], file.name || "photo.jpg", { type: mime }));
+      let response: Response;
+      try {
+        response = await fetch(apiBase() + "/media", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: outbound,
+          cache: "no-store",
+        });
+      } catch {
+        fail("Serwer ogłoszeń jest niedostępny. Uruchom backend i spróbuj ponownie.", 503);
+      }
+      const uploaded = await response.json().catch(() => ({}));
+      if (!response.ok || !uploaded.url)
+        fail(uploaded.message || uploaded.error || "Nie udało się zapisać zdjęcia.", response.status || 502);
+      return json({ url: uploaded.url }, 201);
     }
 
     if (path === "/favorites" && method === "GET") {

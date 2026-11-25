@@ -122,6 +122,7 @@ app.use("/api/analyze-pet-image", require("./routes/petImageAnalysis"));
 app.use("/api/food-donations", foodDonationRoutes);
 app.use("/api/food-packages", foodPackageRoutes);
 app.use("/api/lost-found", require("./routes/lostFound"));
+app.use("/api/media", require("./routes/media"));
 app.use("/api", webhookRoutes);
 
 // Pass io to pet controller
