@@ -196,7 +196,7 @@ test("uses the profile location only for new or empty listings and requires know
 });
 test("offers breeds for the selected species and preserves existing custom breeds", () => {
   assert.ok(core.breedOptions("dog").includes("Golden retriever"));
-  assert.ok(core.breedOptions("dog").includes("Mieszaniec"));
+  assert.ok(core.breedOptions("dog").includes("Kundelek / mieszaniec"));
   assert.ok(core.breedOptions("cat").includes("Maine coon"));
   assert.ok(!core.breedOptions("cat").includes("Golden retriever"));
   assert.ok(core.breedOptions("cat", "Własny typ").includes("Własny typ"));

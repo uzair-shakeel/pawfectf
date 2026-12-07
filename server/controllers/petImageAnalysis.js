@@ -43,12 +43,13 @@ const BREED_ALIASES = {
   "shiba inu": "Shiba inu",
   "yorkshire terrier": "Yorkshire terrier",
   yorkie: "Yorkshire terrier",
-  "mixed breed": "Kundel / mieszaniec",
-  mixed: "Kundel / mieszaniec",
-  mix: "Kundel / mieszaniec",
-  mongrel: "Kundel / mieszaniec",
-  kundel: "Kundel / mieszaniec",
-  mieszaniec: "Kundel / mieszaniec",
+  "mixed breed": "Kundelek / mieszaniec",
+  mixed: "Kundelek / mieszaniec",
+  mix: "Kundelek / mieszaniec",
+  mongrel: "Kundelek / mieszaniec",
+  kundel: "Kundelek / mieszaniec",
+  mieszaniec: "Kundelek / mieszaniec",
+  "kundel / mieszaniec": "Kundelek / mieszaniec",
 };
 
 function resolvePythonBin() {
@@ -240,7 +241,7 @@ function buildPetPrompt(speciesData) {
   });
   const breedBlock =
     lines.join("\n") ||
-    "Pies: Husky syberyjski, Kundel / mieszaniec\nKot: Mixed Breed";
+    "Pies: Husky syberyjski, Kundelek / mieszaniec\nKot: Mixed Breed";
 
   return `You are an expert pet breed identifier for a Polish adoption site.
 Analyze the photo carefully (ears, snout, coat, body, eyes, markings).
@@ -260,7 +261,7 @@ ${breedBlock}
 
 Hard rules:
 - Prefer a specific breed when visual traits match (e.g. Siberian Husky features => "Husky syberyjski", Chihuahua => "Chihuahua").
-- Use "Kundel / mieszaniec" or "Mixed Breed" ONLY when the animal clearly looks mixed or you truly cannot identify a breed.
+- Use "Kundelek / mieszaniec" or "Mixed Breed" ONLY when the animal clearly looks mixed or you truly cannot identify a breed.
 - Never invent breed names outside the list.
 - If unsure between specific breeds, pick the closest specific breed, not mixed.
 - Do not invent a pet name in description.`;

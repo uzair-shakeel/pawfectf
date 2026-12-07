@@ -4,7 +4,7 @@ const isPetsPage = document.body.dataset.page === 'pets';
 const homePetLimit = 10;
 const mobileHomeCards = window.matchMedia('(max-width:600px)');
 const petUrl = id => `/pets/${id}/`;
-const filterFields = {species:'species',location:'location',age:'age-filter',sex:'sex-filter',seller:'seller-filter',sort:'sort'};
+const filterFields = {species:'species',breed:'breed',location:'location',age:'age-filter',sex:'sex-filter',seller:'seller-filter',sort:'sort'};
 const listingNoun = count => count === 1 ? 'ogłoszenie' : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'ogłoszenia' : 'ogłoszeń';
 const catalogUrl = () => {
   const params = new URLSearchParams();
@@ -33,6 +33,24 @@ const modal = $('#modal');
 const icons = () => {if (window.lucide) window.lucide.createIcons({attrs:{'aria-hidden':'true'}});};
 const ageLabel = months => months==null||months===''?'—': months % 12 !== 0 || months===0 ? `${months} mies.` : months === 12 ? '1 rok' : months < 60 ? `${Math.floor(months / 12)} lata` : `${Math.floor(months / 12)} lat`;
 const normal = value => String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').trim();
+const breedAliases = breed => {
+  const value = normal(breed);
+  const withoutParentheses = value.replace(/\s*\([^)]*\)/g,'').trim();
+  return [...new Set([value,withoutParentheses,...value.split('/').map(part=>part.trim()),...(value.match(/\(([^)]+)\)/g)||[]).map(part=>part.slice(1,-1).trim())].filter(Boolean))];
+};
+const matchesBreed = (petBreed, selected) => {
+  if (selected === 'all') return true;
+  const petAliases = breedAliases(petBreed);
+  if (selected === 'Inna rasa / typ') {
+    const knownAliases = Array.from($('#breed').options)
+      .map(option=>option.value)
+      .filter(value=>value !== 'all' && value !== 'Inna rasa / typ')
+      .flatMap(breedAliases);
+    return !petAliases.some(alias=>knownAliases.includes(alias));
+  }
+  const selectedAliases = breedAliases(selected);
+  return petAliases.some(alias=>selectedAliases.includes(alias));
+};
 const announce = message => {const toast = $('#toast');clearTimeout(toastTimeout);toast.textContent = message;toast.hidden = false;toastTimeout = setTimeout(() => {toast.hidden = true;}, 3500);};
 const openModal = html => {$('#modal-content').innerHTML = html;if (!modal.open) modal.showModal();modal.scrollTop = 0;window.RafrafSelects?.init(modal);icons();};
 const closeModal = () => modal.close();
@@ -49,18 +67,19 @@ const card = pet => {const age = ageParts(pet.age);const photos = pet.images || 
 const scrollResults = () => {const results = $('#ogloszenia');if (!results) {window.location.assign('/pets/');return;}results.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',block:'start'});};
 const renderPets = () => {
   const species = $('#species').value;
+  const breed = $('#breed').value;
   const location = normal($('#location').value);
   const age = $('#age-filter').value;
   const sex = $('#sex-filter').value;
   const seller = $('#seller-filter').value;
   const sort = $('#sort').value;
-  let filtered = pets.filter(pet => (species === 'all' || pet.species === species) && (!location || location.split(/[\s,]+/).filter(Boolean).every(term => normal(pet.city + ' ' + pet.region).includes(term))) && (age === 'all' || (age === 'young' ? pet.age <= 12 : pet.age > 12)) && (sex === 'all' || pet.sex === sex) && (seller === 'all' || pet.seller === seller));
+  let filtered = pets.filter(pet => (species === 'all' || pet.species === species) && matchesBreed(pet.breed, breed) && (!location || location.split(/[\s,]+/).filter(Boolean).every(term => normal(pet.city + ' ' + pet.region).includes(term))) && (age === 'all' || (age === 'young' ? pet.age <= 12 : pet.age > 12)) && (sex === 'all' || pet.sex === sex) && (seller === 'all' || pet.seller === seller));
   if (sort === 'age-youngest') filtered.sort((a,b) => a.age - b.age);
   if (sort === 'age-oldest') filtered.sort((a,b) => b.age - a.age);
   const visible = isPetsPage ? filtered : filtered.slice(0,mobileHomeCards.matches ? 4 : homePetLimit);
   $('#pet-grid').innerHTML = visible.map(card).join('');
   $('#empty-state').hidden = filtered.length > 0;
-  const changed = species !== 'all' || location || age !== 'all' || sex !== 'all' || seller !== 'all';
+  const changed = species !== 'all' || breed !== 'all' || location || age !== 'all' || sex !== 'all' || seller !== 'all';
   $('#results-summary').textContent = changed ? `Znaleziono: ${filtered.length} ${listingNoun(filtered.length)}.` : isPetsPage ? `${filtered.length} ${listingNoun(filtered.length)} do adopcji.` : 'Zwierzęta czekające na nowy dom.';
   if ($('#all-pets-link')) {
     $('#all-pets-link').href = catalogUrl();
@@ -71,18 +90,18 @@ const renderPets = () => {
     if (window.location.pathname + window.location.search + window.location.hash !== nextUrl) history.replaceState(null,'',nextUrl);
   }
   const optionText = id => {const field = $('#' + id); return field?.selectedOptions?.[0]?.text || '';};
-  const selectedFilters = [['location',$('#location').value.trim()],['age-filter',age !== 'all' ? optionText('age-filter') : ''],['sex-filter',sex !== 'all' ? sex : ''],['seller-filter',seller !== 'all' ? optionText('seller-filter') : '']].filter(([,value])=>value);
+  const selectedFilters = [['breed',breed !== 'all' ? optionText('breed') : ''],['location',$('#location').value.trim()],['age-filter',age !== 'all' ? optionText('age-filter') : ''],['sex-filter',sex !== 'all' ? sex : ''],['seller-filter',seller !== 'all' ? optionText('seller-filter') : '']].filter(([,value])=>value);
   $('#active-filters').innerHTML = selectedFilters.map(([field,value])=>`<button type="button" data-remove-filter="${field}" aria-label="Usuń filtr: ${safe(value)}"><span>${safe(value)}</span><i data-lucide="x"></i></button>`).join('');
   $('#active-filters').hidden = !selectedFilters.length;
   $('#reset-search').hidden = !changed;
   $$('.category-nav [data-category]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category === species)));
   window.RafrafSelects?.sync();window.RafrafGallery?.init();syncFavorites();icons();
 };
-const resetFilters = () => {$('#species').value = 'all';$('#location').value = '';$('#age-filter').value = 'all';$('#sex-filter').value = 'all';$('#seller-filter').value = 'all';$('#sort').value = 'newest';renderPets();};
+const resetFilters = () => {$('#species').value = 'all';$('#breed').value = 'all';$('#location').value = '';$('#age-filter').value = 'all';$('#sex-filter').value = 'all';$('#seller-filter').value = 'all';$('#sort').value = 'newest';renderPets();};
 const applySearch = event => {event.preventDefault();if (!isPetsPage) {window.location.assign(catalogUrl());return;}renderPets();scrollResults();};
 $('#search-form')?.addEventListener('submit', applySearch);
 $('#sort')?.addEventListener('change', renderPets);
-['#age-filter','#sex-filter','#seller-filter'].forEach(selector => $(selector)?.addEventListener('change', renderPets));
+['#breed','#age-filter','#sex-filter','#seller-filter'].forEach(selector => $(selector)?.addEventListener('change', renderPets));
 $('#location')?.addEventListener('input', renderPets);
 if(document.querySelector('#location,#missing-location')){const pl=document.createElement('script');pl.src='/poland-locations.js';document.body.appendChild(pl);}
 $('#reset-search')?.addEventListener('click', resetFilters);

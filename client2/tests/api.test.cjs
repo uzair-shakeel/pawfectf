@@ -142,18 +142,21 @@ test("accounts, ads, uploads, favorites and private two-way chat persist and enf
     assert.equal(profile.profile.city, "Warszawa");
     const base = {
       name: "Luna",
-      species: "cat",
+      species: "dog",
       sex: "Samica",
       age: 18,
-      breed: "Kot domowy",
-      description: "Kot szuka dobrego, spokojnego domu.",
+      breed: "Owczarek szkocki długowłosy",
+      description: "Pies szuka dobrego, spokojnego domu.",
       images: ["/assets/pet-luna.jpg"],
       status: "active",
     };
     const { listing } = await call("/listings", "POST", base, "0", 201);
     assert.equal(listing.city, "Warszawa");
+    assert.equal(listing.breed, base.breed);
     assert.equal(listing.status, "active");
-    assert.equal((await call("/listings")).listings.length, 1);
+    const savedListings = await call("/listings");
+    assert.equal(savedListings.listings.length, 1);
+    assert.equal(savedListings.listings[0].breed, base.breed);
     assert.equal(
       (await call("/dashboard", "GET", null, "1")).listings.length,
       0,

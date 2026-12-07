@@ -1,3 +1,4 @@
+import { BreedFilter } from "@/components/BreedFilter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -209,6 +210,7 @@ export default function Home() {
                 </a>
               </div>
               <div className={"search-controls"}>
+                <BreedFilter />
                 <label className={"refined-field location-field"}>
                   <span>{"Lokalizacja"}</span>
                   <span className={"location-control"}>
@@ -220,7 +222,7 @@ export default function Home() {
                     />
                   </span>
                 </label>
-                <label className={"refined-field"}>
+                <label className={"refined-field age-field"}>
                   <span>{"Wiek"}</span>
                   <select id={"age-filter"} aria-label={"Wiek zwierzaka"}>
                     <option value={"all"}>{"Każdy wiek"}</option>
@@ -228,7 +230,7 @@ export default function Home() {
                     <option value={"adult"}>{"Powyżej 1 roku"}</option>
                   </select>
                 </label>
-                <label className={"refined-field"}>
+                <label className={"refined-field sex-field"}>
                   <span>{"Płeć"}</span>
                   <select id={"sex-filter"} aria-label={"Płeć zwierzaka"}>
                     <option value={"all"}>{"Każda płeć"}</option>
