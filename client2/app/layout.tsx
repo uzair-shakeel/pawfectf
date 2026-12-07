@@ -39,6 +39,24 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+              const palettes = ["coconut", "coast", "forest"];
+              const modes = ["light", "dark"];
+              let saved = {};
+              try {
+                saved = JSON.parse(localStorage.getItem("rafraf-appearance-v1")) || {};
+              } catch {}
+              const query = new URLSearchParams(location.search);
+              const palette = query.get("palette") || saved.palette;
+              const mode = query.get("mode") || saved.mode;
+              const root = document.documentElement;
+              root.dataset.palette = palettes.includes(palette) ? palette : "coconut";
+              root.dataset.mode = modes.includes(mode) ? mode : "light";
+            })();`,
+          }}
+        />
         <base href="/" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
